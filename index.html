@@ -188,10 +188,14 @@
     <div id="stockTab" class="card hidden">
       <h3 style="margin-top:0;">दवा स्टॉक जोड़ें / अपडेट करें</h3>
 
-      <!-- बल्क अपलोड सेक्शन -->
+      <!-- बल्क अपलोड सेक्शन (बिना accept फ़िल्टर के ताकि हर फ़ाइल सेलेक्ट हो सके) -->
       <div class="bulk-box">
-        <label>बल्क स्टॉक अपलोड करें (Excel .xlsx/.xls, CSV, JSON फ़ाइल)</label>
-        <input type="file" id="bulkUploadInput" accept=".csv,.json,.xlsx,.xls" onchange="handleBulkUpload(event)">
+        <label>बल्क स्टॉक अपलोड करें (Excel, CSV, JSON - कोई भी फ़ाइल)</label>
+        <input type="file" id="bulkUploadInput" style="display:none;" onchange="handleBulkUpload(event)">
+        <button type="button" onclick="document.getElementById('bulkUploadInput').click()" style="background:#2563eb;">
+          📂 फ़ाइल चुनें और स्टॉक अपलोड करें
+        </button>
+        <div id="bulkStatus" style="font-size:12px; color:#0f766e; margin-top:6px; font-weight:600;"></div>
         <p style="font-size:11px; color:#64748b; margin-top:4px;">कॉलम फॉर्मेट: name, salt, price, tabsPerStrip, qty, note, discount</p>
       </div>
 
@@ -242,9 +246,14 @@
 
   function handleBulkUpload(event) {
     const file = event.target.files[0];
-    if (!file) return;
+    const statusEl = document.getElementById('bulkStatus');
+    if (!file) {
+      if (statusEl) statusEl.textContent = 'कोई फ़ाइल सेलेक्ट नहीं हुई।';
+      return;
+    }
 
     const fileName = file.name.toLowerCase();
+    if (statusEl) statusEl.textContent = '⏳ फ़ाइल पढ़ी जा रही है: ' + file.name;
 
     if (fileName.endsWith('.json')) {
       const reader = new FileReader();
@@ -260,9 +269,13 @@
               }
             });
             saveInventory();
+            if (statusEl) statusEl.textContent = `✅ JSON फ़ाइल से ${count} दवाएं जुड़ गईं!`;
             alert(`JSON फ़ाइल से ${count} दवाएं जोड़ दी गईं।`);
           }
-        } catch (err) { alert('JSON फ़ाइल फॉर्मेट गलत है।'); }
+        } catch (err) {
+          if (statusEl) statusEl.textContent = '❌ JSON फ़ाइल फॉर्मेट गलत है।';
+          alert('JSON फ़ाइल फॉर्मेट गलत है।');
+        }
       };
       reader.readAsText(file);
     }
@@ -290,12 +303,16 @@
             }
           });
           saveInventory();
+          if (statusEl) statusEl.textContent = `✅ Excel फ़ाइल से ${count} दवाएं अपडेट हो गईं!`;
           alert(`Excel फ़ाइल से ${count} दवाएं स्टॉक में अपडेट हो गईं।`);
-        } catch (err) { alert('Excel फ़ाइल पढ़ने में दिक्कत आई।'); }
+        } catch (err) {
+          if (statusEl) statusEl.textContent = '❌ Excel फ़ाइल पढ़ने में दिक्कत आई।';
+          alert('Excel फ़ाइल पढ़ने में दिक्कत आई।');
+        }
       };
       reader.readAsArrayBuffer(file);
     }
-    else {
+    else if (fileName.endsWith('.csv')) {
       Papa.parse(file, {
         header: true,
         skipEmptyLines: true,
@@ -316,9 +333,14 @@
             }
           });
           saveInventory();
+          if (statusEl) statusEl.textContent = `✅ CSV फ़ाइल से ${count} दवाएं अपडेट हो गईं!`;
           alert(`CSV फ़ाइल से ${count} दवाएं अपडेट कर दी गईं।`);
         }
       });
+    }
+    else {
+      if (statusEl) statusEl.textContent = '❌ कृपया .xlsx, .xls, .csv या .json फ़ाइल चुनें।';
+      alert('कृपया Excel (.xlsx/.xls), CSV (.csv) या JSON (.json) फ़ाइल ही चुनें।');
     }
     event.target.value = '';
   }
