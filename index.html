@@ -6,6 +6,7 @@
   <title>Medisiteup - संपूर्ण मेडिकल स्टोर पोर्टल</title>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
   <style>
     :root { --primary: #0f766e; --primary-dark: #115e59; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --danger: #dc2626; --border: #cbd5e1; --alt-bg: #eff6ff; --alt-border: #3b82f6; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
@@ -24,6 +25,7 @@
     button:hover { background: var(--primary-dark); }
     button.secondary { background: #475569; }
     button.danger { background: #dc2626; padding: 6px 10px; width: auto; margin: 0; font-size: 12px; }
+    button.edit { background: #d97706; padding: 6px 10px; width: auto; margin: 0; font-size: 12px; margin-right: 4px; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; }
     @media(max-width: 600px) { .row, .row-3 { grid-template-columns: 1fr; } }
@@ -47,6 +49,7 @@
     .calc-preview { font-size: 12px; color: #0f766e; font-weight: 600; margin-top: 6px; }
     .switch-link { text-align: center; font-size: 13px; margin-top: 12px; color: var(--muted); }
     .switch-link a { color: var(--primary); font-weight: 700; text-decoration: none; cursor: pointer; }
+    .bulk-box { border: 1px dashed var(--border); padding: 12px; border-radius: 8px; background: #f8fafc; margin-bottom: 14px; }
   </style>
 </head>
 <body>
@@ -71,21 +74,29 @@
         <div><strong>रजिस्ट्रेशन संख्या:</strong> <span id="pubPharmaReg"></span></div>
       </div>
     </div>
+    
     <div style="text-align:center; margin-bottom:10px;">
       <input type="text" id="pubSearch" placeholder="दवा का नाम लिखकर खोजें..." oninput="renderPublicShowcase(this.value)" style="margin-bottom:0;">
+      <div class="camera-box" style="margin-top:10px; padding:10px;">
+        <input type="file" id="pubRxCamera" accept="image/*" capture="environment" style="display:none;" onchange="handlePublicRx(event)">
+        <button type="button" onclick="document.getElementById('pubRxCamera').click()" style="width:auto; padding:6px 12px; font-size:12px;">
+          📷 पर्चे की फोटो से खोजें
+        </button>
+        <div id="pubOcrStatus" style="font-size:11px; color:var(--muted); margin-top:4px;"></div>
+      </div>
     </div>
+
     <div id="pubShowcase"></div>
     <button type="button" onclick="window.location.href = window.location.pathname" class="secondary" style="margin-top:14px;">स्टोर ओनर लॉगिन पर जाएं</button>
   </div>
 
-  <!-- ऑथ सेक्शन: लॉगिन और रजिस्ट्रेशन (अलग-अलग पेज) -->
+  <!-- ऑथ सेक्शन: लॉगिन और रजिस्ट्रेशन -->
   <div id="authSection" class="card">
     <div class="tabs">
       <button type="button" id="tabLoginBtn" class="tab-btn active" onclick="switchAuthMode('login')">लॉगिन (Login)</button>
       <button type="button" id="tabRegisterBtn" class="tab-btn" onclick="switchAuthMode('register')">नया रजिस्ट्रेशन (Register)</button>
     </div>
 
-    <!-- 1. लॉगिन पेज -->
     <div id="loginPage">
       <h2 style="margin-top:0;">मेडिकल स्टोर लॉगिन</h2>
       <p style="font-size:13px; color:var(--muted);">अपने स्टोर का डैशबोर्ड खोलने के लिए Store ID और पिन डालें।</p>
@@ -98,7 +109,6 @@
       <div class="switch-link">नया मेडिकल स्टोर है? <a onclick="switchAuthMode('register')">यहाँ रजिस्टर करें</a></div>
     </div>
 
-    <!-- 2. रजिस्ट्रेशन पेज -->
     <div id="registerPage" class="hidden">
       <h2 style="margin-top:0;">नया मेडिकल स्टोर रजिस्टर करें</h2>
       <p style="font-size:13px; color:var(--muted);">हर स्टोर का डेटा उसकी Store ID के अनुसार अलग से सेव होगा।</p>
@@ -176,6 +186,15 @@
     <!-- टैब 2: स्टॉक -->
     <div id="stockTab" class="card hidden">
       <h3 style="margin-top:0;">दवा स्टॉक जोड़ें / अपडेट करें</h3>
+      
+      <!-- बल्क अपलोड सेक्शन -->
+      <div class="bulk-box">
+        <label>बल्क स्टॉक अपलोड करें (CSV, JSON फ़ाइल)</label>
+        <input type="file" id="bulkUploadInput" accept=".csv,.json" onchange="handleBulkUpload(event)">
+        <p style="font-size:11px; color:#64748b; margin-top:4px;">फ़ाइल फॉर्मेट: name, salt, price, tabsPerStrip, qty, note, discount</p>
+      </div>
+
+      <input type="hidden" id="editItemId" value="">
       <div class="row">
         <div><label>दवा का नाम (ब्रांड)</label><input type="text" id="invName" placeholder="उदा: Dolo 650 / Calpol 650"></div>
         <div><label>सॉल्ट / फॉर्मूला</label><input type="text" id="invSalt" placeholder="उदा: Paracetamol 650mg"></div>
@@ -189,7 +208,9 @@
         <div><label>कंपनी का नाम (वैकल्पिक)</label><input type="text" id="invNote" placeholder="उदा: Micro Labs / GSK"></div>
         <div><label>डिस्काउंट % (मरीजों के लिए)</label><input type="number" id="invDiscount" placeholder="0" min="0" max="100"></div>
       </div>
-      <button type="button" onclick="addStockItem()">स्टॉक में सेव करें</button>
+      <button type="button" id="stockActionBtn" onclick="saveStockItem()">स्टॉक में सेव करें</button>
+      <button type="button" id="cancelEditBtn" class="secondary hidden" onclick="resetStockForm()">एडिट रद्द करें</button>
+
       <h4 style="margin-bottom:4px;">आपका मौजूदा स्टॉक</h4>
       <table>
         <thead><tr><th>दवा / सॉल्ट / कंपनी</th><th>रेट (पत्ता / गोली)</th><th>स्टॉक (पत्ते)</th><th>स्टेटस</th><th></th></tr></thead>
@@ -201,7 +222,7 @@
     <div id="qrTab" class="card hidden" style="text-align:center;">
       <h3 style="margin-top:0;" id="qrStoreName">स्टोर वेबसाइट</h3>
       <p id="qrStoreInfo" style="font-size:13px; color:var(--muted); margin:4px 0;"></p>
-      <p style="font-size:13px; color:var(--muted);">मरीज इस QR कोड को स्कैन करके आपके स्टोर की जानकारी और उपलब्ध दवाइयाँ देख सकते हैं।</p>
+      <p style="font-size:13px; color:var(--muted);">मरीज इस QR कोड को स्कैन करके आपके स्टोर की जानकारी और उपलब्ध दवाइयाँ देख सकते हैं.</p>
       <div id="qrcode"></div>
       <p id="storeLinkText" style="font-size:12px; word-break:break-all; color:var(--primary);"></p>
       <button type="button" onclick="window.print()">QR कोड प्रिंट करें</button>
@@ -216,6 +237,72 @@
   function getSameSaltAlternatives(item) {
     const ts = normalizeSalt(item.salt);
     return ts ? inventory.filter(i => i.id !== item.id && i.qty > 0 && normalizeSalt(i.salt) === ts) : [];
+  }
+
+  function handleBulkUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (file.name.endsWith('.json')) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data)) {
+            data.forEach(item => addOrUpdateInventoryItem(item));
+            saveInventory();
+            alert(`${data.length} दवाएं बल्क में जोड़ दी गईं।`);
+          }
+        } catch(err) { alert('JSON फ़ाइल फॉर्मेट गलत है।'); }
+      };
+      reader.readAsText(file);
+    } else {
+      Papa.parse(file, {
+        header: true,
+        skipEmptyLines: true,
+        complete: function(results) {
+          results.data.forEach(item => {
+            if (item.name) {
+              addOrUpdateInventoryItem({
+                name: item.name.trim(),
+                salt: item.salt ? item.salt.trim() : '',
+                price: parseFloat(item.price) || 0,
+                tabsPerStrip: parseInt(item.tabsPerStrip) || 10,
+                qty: parseFloat(item.qty) || 0,
+                note: item.note ? item.note.trim() : '',
+                discount: parseFloat(item.discount) || 0
+              });
+            }
+          });
+          saveInventory();
+          alert('CSV फ़ाइल से स्टॉक अपडेट कर दिया गया है।');
+        }
+      });
+    }
+    event.target.value = '';
+  }
+
+  function addOrUpdateInventoryItem(item) {
+    const existing = inventory.find(i => i.name.toLowerCase() === item.name.toLowerCase());
+    if (existing) {
+      existing.price = item.price !== undefined ? item.price : existing.price;
+      existing.tabsPerStrip = item.tabsPerStrip || existing.tabsPerStrip;
+      existing.qty = item.overwriteQty ? item.qty : (existing.qty + item.qty);
+      existing.salt = item.salt || existing.salt || '';
+      existing.note = item.note || existing.note || '';
+      existing.discount = item.discount !== undefined ? item.discount : existing.discount;
+    } else {
+      inventory.push({
+        id: Date.now().toString() + Math.random().toString(36).substr(2, 4),
+        name: item.name,
+        salt: item.salt || '',
+        price: item.price || 0,
+        tabsPerStrip: item.tabsPerStrip || 10,
+        qty: item.qty || 0,
+        note: item.note || '',
+        discount: item.discount || 0
+      });
+    }
   }
 
   function switchAuthMode(mode) {
@@ -321,26 +408,94 @@
     }).join('');
   }
 
+  async function handlePublicRx(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const status = document.getElementById('pubOcrStatus');
+    status.textContent = '⏳ पर्चा पढ़ा जा रहा है...';
+
+    try {
+      const { data: { text } } = await Tesseract.recognize(file, 'eng');
+      const lowerText = text.toLowerCase();
+      document.getElementById('pubSearch').value = text.split('\n')[0].trim();
+      renderPublicShowcase(lowerText);
+      status.textContent = '✅ पर्चे से दवाएं मिलाई गईं!';
+    } catch {
+      status.textContent = ' आई, कृपया नाम टाइप करें।';
+    }
+  }
+
   function switchTab(tabId, btn) {
+    resetStockForm();
     ['billingTab', 'stockTab', 'qrTab'].forEach(id => document.getElementById(id).classList.add('hidden'));
     document.getElementById(tabId).classList.remove('hidden');
     document.querySelectorAll('#appSection .tab-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
   }
 
-  function addStockItem() {
-    const name = document.getElementById('invName').value.trim(), salt = document.getElementById('invSalt').value.trim();
-    const price = parseFloat(document.getElementById('invPrice').value), tabsPerStrip = parseInt(document.getElementById('invTabsPerStrip').value) || 10;
-    const qty = parseFloat(document.getElementById('invQty').value), note = document.getElementById('invNote').value.trim();
+  function saveStockItem() {
+    const editId = document.getElementById('editItemId').value;
+    const name = document.getElementById('invName').value.trim();
+    const salt = document.getElementById('invSalt').value.trim();
+    const price = parseFloat(document.getElementById('invPrice').value);
+    const tabsPerStrip = parseInt(document.getElementById('invTabsPerStrip').value) || 10;
+    const qty = parseFloat(document.getElementById('invQty').value);
+    const note = document.getElementById('invNote').value.trim();
     const discount = parseFloat(document.getElementById('invDiscount').value) || 0;
-    if (!name || isNaN(price) || isNaN(qty)) { alert('कृपया दवा का नाम, रेट और मात्रा सही भरें।'); return; }
-    const existing = inventory.find(i => i.name.toLowerCase() === name.toLowerCase());
-    if (existing) { existing.price = price; existing.tabsPerStrip = tabsPerStrip; existing.qty += qty; existing.salt = salt || existing.salt || ''; existing.note = note || existing.note || ''; existing.discount = discount; }
-    else { inventory.push({ id: Date.now().toString(), name, salt, price, tabsPerStrip, qty, note, discount }); }
+
+    if (!name || isNaN(price) || isNaN(qty)) {
+      alert('कृपया दवा का नाम, रेट और मात्रा सही भरें।');
+      return;
+    }
+
+    if (editId) {
+      const item = inventory.find(i => i.id === editId);
+      if (item) {
+        item.name = name;
+        item.salt = salt;
+        item.price = price;
+        item.tabsPerStrip = tabsPerStrip;
+        item.qty = qty;
+        item.note = note;
+        item.discount = discount;
+      }
+      alert('दवा की जानकारी अपडेट हो गई।');
+    } else {
+      addOrUpdateInventoryItem({ name, salt, price, tabsPerStrip, qty, note, discount, overwriteQty: true });
+      alert('दवा स्टॉक में जुड़ गई।');
+    }
+
     saveInventory();
-    ['invName','invSalt','invPrice','invQty','invNote'].forEach(id => document.getElementById(id).value = '');
-    document.getElementById('invTabsPerStrip').value = '10'; document.getElementById('invDiscount').value = '0';
+    resetStockForm();
   }
+
+  function editStockItem(id) {
+    const item = inventory.find(i => i.id === id);
+    if (!item) return;
+
+    document.getElementById('editItemId').value = item.id;
+    document.getElementById('invName').value = item.name;
+    document.getElementById('invSalt').value = item.salt || '';
+    document.getElementById('invPrice').value = item.price;
+    document.getElementById('invTabsPerStrip').value = item.tabsPerStrip || 10;
+    document.getElementById('invQty').value = item.qty;
+    document.getElementById('invNote').value = item.note || '';
+    document.getElementById('invDiscount').value = item.discount || 0;
+
+    document.getElementById('stockActionBtn').textContent = 'अपडेट करें';
+    document.getElementById('cancelEditBtn').classList.remove('hidden');
+  }
+
+  function resetStockForm() {
+    document.getElementById('editItemId').value = '';
+    ['invName','invSalt','invPrice','invQty','invNote'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('invTabsPerStrip').value = '10';
+    document.getElementById('invDiscount').value = '0';
+    document.getElementById('stockActionBtn').textContent = 'स्टॉक में सेव करें';
+    document.getElementById('cancelEditBtn').classList.add('hidden');
+  }
+
   function saveInventory() { localStorage.setItem(getDbKey('inventory'), JSON.stringify(inventory)); renderInventory(); }
   function deleteStockItem(id) { inventory = inventory.filter(i => i.id !== id); saveInventory(); }
   function renderInventory() {
@@ -352,7 +507,10 @@
       return `<tr><td><strong>${item.name}</strong>${item.salt ? `<span class="salt-tag">सॉल्ट: ${item.salt}</span>` : ''}${item.note ? `<small style="color:#64748b">${item.note}</small>` : ''}${item.discount > 0 ? `<small style="display:block; color:#dc2626; font-weight:700;">डिस्काउंट: ${item.discount}%</small>` : ''}</td>
         <td>₹${item.price} / पत्ता (${tabs} गोली)<br><small style="color:#0f766e;">₹${perTab.toFixed(2)} / गोली</small></td>
         <td>${Number(item.qty).toFixed(2).replace(/\.00$/, '')}</td><td>${badge}</td>
-        <td><button class="danger" onclick="deleteStockItem('${item.id}')">हटाएं</button></td></tr>`;
+        <td>
+          <button class="edit" onclick="editStockItem('${item.id}')">एडिट</button>
+          <button class="danger" onclick="deleteStockItem('${item.id}')">हटाएं</button>
+        </td></tr>`;
     }).join('');
   }
   function updatePricePreview() {
@@ -421,7 +579,7 @@
       const lowerText = text.toLowerCase();
       const matched = inventory.filter(i => { const bw = i.name.toLowerCase().split(' ')[0], sw = (i.salt || '').toLowerCase().split(' ')[0]; return (bw.length >= 3 && lowerText.includes(bw)) || (sw.length >= 4 && lowerText.includes(sw)); });
       status.textContent = '✅ पर्चा पढ़ लिया गया!';
-      matchesDiv.innerHTML = !matched.length ? '<div style="font-size:12px; color:#dc2626;">कोई दवा ऑटो-मैच नहीं हुई। नीचे नाम टाइप करें।</div>' : '<div style="font-size:12px; font-weight:700; margin-bottom:4px;">स्टॉक में मिली दवाइयाँ:</div>' + matched.map(m => `<button type="button" class="alt-btn" onclick="selectSuggestion('${m.name.replace(/'/g, "\\'")}')">${m.name} (स्टॉक: ${Number(m.qty).toFixed(2).replace(/\.00$/, '')})</button>`).join('');
+      matchesDiv.innerHTML = !matched.length ? '<div style="font-size:12px; color:#dc2626;">कोई दवा ऑटो-मैच नहीं हुई। नीचे नाम टाइप करें।</div>' : '<div style="font-size:12px; font-weight:700; margin-bottom:4px;">स्टॉक में मिली दवाइयाँ:</div>' + matched.map(m => `<button type="button" class="alt-btn" onclick="selectSuggestion('${m.name.replace(/'/g, "\\'")}')">${m.name} (स्टॉक: ${Number(item ? item.qty : m.qty).toFixed(2).replace(/\.00$/, '')})</button>`).join('');
     } catch { status.textContent = '❌ फोटो पढ़ने में दिक्कत आई। कृपया नाम खुद टाइप करें।'; }
   }
   function generateQR() {
