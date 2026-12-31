@@ -361,4 +361,402 @@
       <p>सब-टोटल: <span id="inv-sub"></span></p>
       <p>डिस्काउंट: <span id="inv-disc"></span></p>
       <p>GST: <span id="inv-gst"></span></p>
-      <p class="text-base font-extrabold border-t pt-1">कुल राशि:
+      <p class="text-base font-extrabold border-t pt-1">कुल राशि:      <p class="text-base font-extrabold border-t pt-1">कुल राशि: <span id="inv-total"></span></p>
+    </div>
+    <p class="text-center text-xs mt-6 italic">धन्यवाद! कृपया दवा लेने से पहले बैच और एक्सपायरी अवश्य जाँच लें।</p>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // आपका असली Firebase Config
+    const firebaseConfig = {
+      apiKey: "AIzaSyBa2jWI1lGeK-oZuUqKIFvZ8XBpPON3e5Q",
+      authDomain: "medisiteup.firebaseapp.com",
+      projectId: "medisiteup",
+      storageBucket: "medisiteup.firebasestorage.app",
+      messagingSenderId: "602859950341",
+      appId: "1:602859950341:web:749fcfedf2888aca9fa76c",
+      measurementId: "G-ZZV236RPKF"
+    };
+
+    const ADMIN_PASSWORD = "admin123";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let currentStockItems = [];
+    let currentStoreData = {};
+    let allStoresCache = [];
+
+    window.showView = (view) => {
+      document.getElementById('register-view').classList.toggle('hidden', view !== 'register');
+      document.getElementById('public-view').classList.toggle('hidden', view !== 'public');
+      document.getElementById('admin-view').classList.toggle('hidden', view !== 'admin');
+      document.getElementById('billing-view').classList.toggle('hidden', view !== 'billing');
+    };
+
+    window.printQrPoster = () => {
+      document.body.classList.remove('printing-invoice');
+      document.body.classList.add('printing-poster');
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing-poster'), 500);
+    };
+
+    window.processParchaImage = async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const statusEl = document.getElementById('ocrStatus');
+      statusEl.classList.remove('hidden');
+      statusEl.textContent = "⏳ पर्चे की फोटो पढ़ी जा रही है, कृपया 5–10 सेकंड रुकें...";
+
+      try {
+        const result = await Tesseract.recognize(file, 'eng', {
+          logger: m => {
+            if (m.status === 'recognizing text') {
+              statusEl.textContent = `⏳ पर्चा पढ़ा जा रहा है: ${Math.round(m.progress * 100)}%`;
+            }
+          }
+        });
+
+        const lines = result.data.text
+          .split('\n')
+          .map(l => l.replace(/[^a-zA-Z0-9\s.-]/g, '').trim())
+          .filter(l => l.length > 2);
+
+        document.getElementById('parchaText').value = lines.join('\n');
+        statusEl.textContent = "✅ पर्चा पढ़ लिया गया! अब 'स्टॉक में मैच करें' दबाएँ।";
+        matchParchaWithStock();
+      } catch (err) {
+        statusEl.textContent = "❌ फोटो पढ़ने में दिक्कत आई। कृपया दवा का नाम नीचे खुद टाइप करें।";
+      }
+    };
+
+    window.matchParchaWithStock = () => {
+      const rawText = document.getElementById('parchaText').value.trim();
+      if (!rawText) {
+        alert("कृपया पहले पर्चे की फोटो डालें या दवाइयों के नाम लिखें।");
+        return;
+      }
+
+      const queries = rawText.split(/[\n,;]+/).map(q => q.trim()).filter(q => q.length >= 3);
+      const found = [];
+      const missing = [];
+
+      queries.forEach(q => {
+        const qLower = q.toLowerCase();
+        const firstWord = qLower.split(' ')[0];
+        const match = currentStockItems.find(stockItem => {
+          const sLower = stockItem.toLowerCase();
+          return sLower.includes(qLower) || qLower.includes(sLower) || (firstWord.length >= 4 && sLower.includes(firstWord));
+        });
+
+        if (match) {
+          if (!found.includes(match)) found.push(match);
+        } else {
+          missing.push(q);
+        }
+      });
+
+      document.getElementById('matchedFoundList').innerHTML = found.length
+        ? found.map(m => `<li>• <strong>${m}</strong></li>`).join('')
+        : `<li class="text-slate-500">कोई भी दवा मैच नहीं हुई।</li>`;
+
+      document.getElementById('matchedMissingList').innerHTML = missing.length
+        ? missing.map(m => `<li>• ${m}</li>`).join('')
+        : `<li class="text-emerald-700">सारी दवाइयाँ उपलब्ध हैं!</li>`;
+
+      document.getElementById('matchResultBox').classList.remove('hidden');
+
+      const waBtn = document.getElementById('waOrderBtn');
+      if (found.length && currentStoreData.phone) {
+        const cleanPhone = currentStoreData.phone.replace(/\D/g, '');
+        const waPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+        const msg = encodeURIComponent(`नमस्ते ${currentStoreData.storeName},\nमैंने आपकी वेबसाइट पर पर्चा चेक किया। मुझे ये उपलब्ध दवाइयाँ चाहिए:\n\n${found.map(x => '- ' + x).join('\n')}`);
+        waBtn.href = `https://wa.me/${waPhone}?text=${msg}`;
+        waBtn.classList.remove('hidden');
+      } else {
+        waBtn.classList.add('hidden');
+      }
+    };
+
+    window.openAdminPanel = () => {
+      const pass = prompt("सुपर एडमिन पासवर्ड दर्ज करें:");
+      if (pass === ADMIN_PASSWORD) {
+        showView('admin');
+        loadAdminStores();
+      } else if (pass !== null) {
+        alert("गलत पासवर्ड!");
+      }
+    };
+
+    window.loadAdminStores = async () => {
+      const tbody = document.getElementById('admin-table-body');
+      tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-500">डेटा लोड हो रहा है...</td></tr>`;
+      try {
+        const querySnapshot = await getDocs(collection(db, "stores"));
+        allStoresCache = [];
+        querySnapshot.forEach((docSnap) => {
+          allStoresCache.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        document.getElementById('admin-count').textContent = `कुल स्टोर्स: ${allStoresCache.length}`;
+        renderAdminTable(allStoresCache);
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-red-500">लोड करने में समस्या आई: ${err.message}</td></tr>`;
+      }
+    };
+
+    function renderAdminTable(stores) {
+      const tbody = document.getElementById('admin-table-body');
+      if (!stores.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-500">अभी कोई मेडिकल स्टोर रजिस्टर नहीं है।</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = stores.map(s => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-semibold text-slate-800">${s.storeName || '-'}</td>
+          <td class="p-3">${s.district || '-'}</td>
+          <td class="p-3 font-mono text-xs">${s.licenseNo || '-'}</td>
+          <td class="p-3">${s.phone || '-'}</td>
+          <td class="p-3 text-xs text-slate-500">${s.updatedAt || '-'}</td>
+          <td class="p-3 text-right space-x-2 whitespace-nowrap">
+            <a href="?store=${s.id}" class="text-emerald-700 hover:underline font-semibold">देखें</a>
+            <button onclick="deleteStore('${s.id}', '${(s.storeName || '').replace(/'/g, '')}')" class="text-red-600 hover:underline font-semibold">हटाएँ</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    window.filterAdminTable = () => {
+      const q = document.getElementById('adminSearch').value.toLowerCase();
+      const filtered = allStoresCache.filter(s =>
+        (s.storeName || '').toLowerCase().includes(q) ||
+        (s.district || '').toLowerCase().includes(q) ||
+        (s.licenseNo || '').toLowerCase().includes(q)
+      );
+      renderAdminTable(filtered);
+    };
+
+    window.deleteStore = async (id, name) => {
+      if (confirm(`क्या आप वाकई "${name}" को डिलीट करना चाहते हैं?`)) {
+        try {
+          await deleteDoc(doc(db, "stores", id));
+          loadAdminStores();
+        } catch (err) {
+          alert("डिलीट करने में त्रुटि: " + err.message);
+        }
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const storeSlug = params.get('store');
+    if (storeSlug) {
+      loadStore(storeSlug);
+    }
+
+    document.getElementById('store-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      btn.textContent = "सेव हो रहा है...";
+      btn.disabled = true;
+
+      const storeName = document.getElementById('storeName').value.trim();
+      const slug = storeName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') + '-' + Math.floor(100 + Math.random() * 900);
+      const stockRaw = document.getElementById('stockList').value.trim();
+      const stockArray = stockRaw ? stockRaw.split('\n').map(s => s.trim()).filter(Boolean) : [];
+
+      const storeData = {
+        storeName,
+        district: document.getElementById('district').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        licenseNo: document.getElementById('licenseNo').value.trim(),
+        timings: document.getElementById('timings').value.trim(),
+        pharmacistName: document.getElementById('pharmacistName').value.trim(),
+        pharmacistReg: document.getElementById('pharmacistReg').value.trim(),
+        stockList: stockArray,
+        updatedAt: new Date().toLocaleString('hi-IN')
+      };
+
+      try {
+        await setDoc(doc(db, "stores", slug), storeData);
+        window.location.search = `?store=${slug}`;
+      } catch (err) {
+        alert("डेटा सेव करने में समस्या आई। कृपया अपना Firebase Firestore जाँचें।\n" + err.message);
+        btn.textContent = "वेबसाइट और QR कोड बनाएँ";
+        btn.disabled = false;
+      }
+    });
+
+    async function loadStore(slug) {
+      const docRef = doc(db, "stores", slug);
+      const docSnap = await getDoc(docRef);
+
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        currentStoreData = data;
+        currentStockItems = data.stockList || [];
+
+        document.getElementById('v-storeName').textContent = data.storeName;
+        document.getElementById('v-address').textContent = `${data.address}, ${data.district}`;
+        document.getElementById('v-timings').textContent = `समय: ${data.timings}`;
+        document.getElementById('v-callBtn').href = `tel:${data.phone}`;
+        document.getElementById('v-licenseNo').textContent = data.licenseNo;
+        document.getElementById('v-pharmacistName').textContent = data.pharmacistName;
+        document.getElementById('v-pharmacistReg').textContent = `रजि. नं.: ${data.pharmacistReg}`;
+        document.getElementById('v-updatedAt').textContent = `अपडेट: ${data.updatedAt}`;
+
+        document.getElementById('billStoreName').value = data.storeName || '';
+        document.getElementById('billStoreAddr').value = data.address ? `${data.address}, ${data.district}` : '';
+        document.getElementById('billStoreLic').value = data.licenseNo || '';
+
+        document.getElementById('p-storeName').textContent = data.storeName;
+        document.getElementById('p-address').textContent = `${data.address}, ${data.district}`;
+        document.getElementById('p-licenseNo').textContent = `ड्रग लाइसेंस नं.: ${data.licenseNo}`;
+
+        renderStock(currentStockItems);
+
+        const shareUrl = window.location.href;
+        document.getElementById('v-shareUrl').textContent = shareUrl;
+        document.getElementById('qrcode').innerHTML = '';
+        document.getElementById('print-qrcode').innerHTML = '';
+        new QRCode(document.getElementById("qrcode"), { text: shareUrl, width: 160, height: 160 });
+        new QRCode(document.getElementById("print-qrcode"), { text: shareUrl, width: 280, height: 280 });
+
+        showView('public');
+      } else {
+        alert("यह मेडिकल स्टोर नहीं मिला!");
+        showView('register');
+      }
+    }
+
+    window.renderStock = (items) => {
+      const ul = document.getElementById('v-stockList');
+      if (!items.length) {
+        ul.innerHTML = `<li class="p-3 text-sm text-slate-500 text-center">अभी कोई स्टॉक नहीं जोड़ा गया है।</li>`;
+        return;
+      }
+      ul.innerHTML = items.map(item => `<li class="p-3 text-sm">${item}</li>`).join('');
+    };
+
+    window.filterStock = () => {
+      const q = document.getElementById('stockSearch').value.toLowerCase();
+      renderStock(currentStockItems.filter(item => item.toLowerCase().includes(q)));
+    };
+
+    let billItems = [];
+    let currentInvoiceNo = 'INV-' + Math.floor(100000 + Math.random() * 900000);
+    document.getElementById('bill-invoice-no').textContent = currentInvoiceNo;
+
+    window.addBillItem = () => {
+      const name = document.getElementById('itemMedName').value.trim();
+      const qty = parseInt(document.getElementById('itemQty').value) || 1;
+      const rate = parseFloat(document.getElementById('itemRate').value) || 0;
+      if (!name || rate <= 0) {
+        alert("कृपया दवा का नाम और सही रेट डालें।");
+        return;
+      }
+      billItems.push({ name, qty, rate, total: qty * rate });
+      document.getElementById('itemMedName').value = '';
+      document.getElementById('itemQty').value = '1';
+      document.getElementById('itemRate').value = '';
+      renderBill();
+    };
+
+    window.removeBillItem = (idx) => {
+      billItems.splice(idx, 1);
+      renderBill();
+    };
+
+    window.renderBill = () => {
+      const tbody = document.getElementById('bill-items-body');
+      if (!billItems.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">अभी कोई दवा नहीं जोड़ी गई है।</td></tr>`;
+      } else {
+        tbody.innerHTML = billItems.map((it, i) => `
+          <tr>
+            <td class="p-2.5">${it.name}</td>
+            <td class="p-2.5 text-center">${it.qty}</td>
+            <td class="p-2.5 text-right">₹${it.rate.toFixed(2)}</td>
+            <td class="p-2.5 text-right font-semibold">₹${it.total.toFixed(2)}</td>
+            <td class="p-2.5 text-center">
+              <button onclick="removeBillItem(${i})" class="text-red-500 font-bold">✕</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      const sub = billItems.reduce((sum, x) => sum + x.total, 0);
+      const discPct = parseFloat(document.getElementById('billDiscount').value) || 0;
+      const gstPct = parseFloat(document.getElementById('billGst').value) || 0;
+      const discAmt = (sub * discPct) / 100;
+      const afterDisc = sub - discAmt;
+      const gstAmt = (afterDisc * gstPct) / 100;
+      const grandTotal = afterDisc + gstAmt;
+
+      document.getElementById('bill-subtotal').textContent = `₹${sub.toFixed(2)}`;
+      document.getElementById('bill-disc-amt').textContent = `-₹${discAmt.toFixed(2)}`;
+      document.getElementById('bill-gst-amt').textContent = `+₹${gstAmt.toFixed(2)}`;
+      document.getElementById('bill-grand-total').textContent = `₹${grandTotal.toFixed(2)}`;
+    };
+
+    window.resetBill = () => {
+      billItems = [];
+      currentInvoiceNo = 'INV-' + Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('bill-invoice-no').textContent = currentInvoiceNo;
+      document.getElementById('billCustName').value = '';
+      document.getElementById('billCustPhone').value = '';
+      document.getElementById('billDoctor').value = '';
+      renderBill();
+    };
+
+    window.printBillInvoice = () => {
+      if (!billItems.length) return alert("बिल में कम से कम एक दवा जोड़ें।");
+
+      const storeName = document.getElementById('billStoreName').value.trim() || currentStoreData.storeName || 'MedSite UP Medical Store';
+      const storeAddr = document.getElementById('billStoreAddr').value.trim() || (currentStoreData.address ? `${currentStoreData.address}, ${currentStoreData.district}` : '');
+      const storeLic = document.getElementById('billStoreLic').value.trim() || currentStoreData.licenseNo || '';
+
+      document.getElementById('inv-store-name').textContent = storeName;
+      document.getElementById('inv-store-addr').textContent = storeAddr;
+      document.getElementById('inv-store-lic').textContent = storeLic ? `DL No: ${storeLic}` : '';
+      document.getElementById('inv-cust').textContent = document.getElementById('billCustName').value || 'Cash Customer';
+      document.getElementById('inv-doc').textContent = document.getElementById('billDoctor').value || '-';
+      document.getElementById('inv-no').textContent = currentInvoiceNo;
+      document.getElementById('inv-date').textContent = new Date().toLocaleDateString('hi-IN');
+      document.getElementById('inv-items').innerHTML = billItems.map(it => `
+        <tr>
+          <td class="border border-slate-400 p-1.5">${it.name}</td>
+          <td class="border border-slate-400 p-1.5 text-center">${it.qty}</td>
+          <td class="border border-slate-400 p-1.5 text-right">₹${it.rate.toFixed(2)}</td>
+          <td class="border border-slate-400 p-1.5 text-right">₹${it.total.toFixed(2)}</td>
+        </tr>
+      `).join('');
+      document.getElementById('inv-sub').textContent = document.getElementById('bill-subtotal').textContent;
+      document.getElementById('inv-disc').textContent = document.getElementById('bill-disc-amt').textContent;
+      document.getElementById('inv-gst').textContent = document.getElementById('bill-gst-amt').textContent;
+      document.getElementById('inv-total').textContent = document.getElementById('bill-grand-total').textContent;
+
+      document.body.classList.remove('printing-poster');
+      document.body.classList.add('printing-invoice');
+      window.print();
+      setTimeout(() => document.body.classList.remove('printing-invoice'), 500);
+    };
+
+    window.sendBillWhatsApp = () => {
+      if (!billItems.length) return alert("बिल में कम से कम एक दवा जोड़ें।");
+      const phone = document.getElementById('billCustPhone').value.replace(/\D/g, '');
+      if (phone.length < 10) return alert("कृपया ग्राहक का सही 10 अंकों का मोबाइल नंबर डालें।");
+      const waPhone = phone.length === 10 ? `91${phone}` : phone;
+      const storeName = document.getElementById('billStoreName').value.trim() || currentStoreData.storeName || 'मेडिकल स्टोर';
+      const lines = billItems.map(it => `• ${it.name} (${it.qty} x ₹${it.rate}) = ₹${it.total.toFixed(2)}`).join('\n');
+      const total = document.getElementById('bill-grand-total').textContent;
+      const msg = encodeURIComponent(`*${storeName}*\nबिल नं.: ${currentInvoiceNo}\nतारीख: ${new Date().toLocaleDateString('hi-IN')}\n\n${lines}\n\n*कुल देय राशि: ${total}*\nधन्यवाद!`);
+      window.open(`https://wa.me/${waPhone}?text=${msg}`, '_blank');
+    };
+  </script>
+</body>
+</html>
