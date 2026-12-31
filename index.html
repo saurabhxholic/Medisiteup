@@ -65,7 +65,6 @@
   <!-- पब्लिक स्टोरफ्रंट (बिना स्टोर लॉगिन बटन के) -->
   <div id="publicStoreView" class="card hidden">
     <div style="background:#f0fdfa; border:1px solid #0f766e; border-radius:8px; padding:12px; margin-bottom:12px; text-align:left;">
-      <!-- दुकान की फोटो (अगर ओनर ने अपलोड की है तो यहाँ दिखेगी) -->
       <img id="pubStorePhoto" class="store-banner hidden" alt="दुकान की फोटो">
       <h2 id="pubStoreName" style="margin:0 0 6px 0; color:var(--primary); font-size:18px;"></h2>
       <p id="pubStoreAddress" style="margin:4px 0; font-size:13px;"></p>
@@ -80,7 +79,7 @@
     </div>
 
     <div style="text-align:center; margin-bottom:10px;">
-      <input type="text" id="pubSearch" placeholder="दवा का नाम लिखकर खोजें..." oninput="renderPublicShowcase(this.value)" style="margin-bottom:0;">
+      <input type="text" id="pubSearch" placeholder="दवा का नाम या सॉल्ट लिखकर खोजें..." oninput="renderPublicShowcase(this.value)" style="margin-bottom:0;">
       <div class="camera-box" style="margin-top:10px; padding:10px;">
         <input type="file" id="pubRxCamera" accept="image/*" capture="environment" style="display:none;" onchange="handlePublicRx(event)">
         <button type="button" onclick="document.getElementById('pubRxCamera').click()" style="width:auto; padding:6px 12px; font-size:12px;">
@@ -147,7 +146,7 @@
     <div id="billingTab" class="card">
       <h3 style="margin-top:0;">पर्चा स्कैन और बिलिंग</h3>
       <div class="camera-box">
-        <div style="font-size:14px; font-weight:600; margin-bottom:6px;">पर्चे की फोटो खींचें (स्टॉक और सेम सॉल्ट ऑटो-मैच)</div>
+        <div style="font-size:14px; font-weight:600; margin-bottom:6px;">पर्चे की फोटो खींचें (AI से ऑटो-मैच)</div>
         <input type="file" id="rxCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleRxImage(event)">
         <button type="button" onclick="document.getElementById('rxCameraInput').click()" style="width:auto; padding:8px 16px;">कैमरे से पर्चा खींचें / चुनें</button>
         <div id="ocrStatus" style="font-size:12px; color:var(--muted); margin-top:6px;"></div>
@@ -189,8 +188,6 @@
     <!-- टैब 2: स्टॉक -->
     <div id="stockTab" class="card hidden">
       <h3 style="margin-top:0;">दवा स्टॉक जोड़ें / अपडेट करें</h3>
-
-      <!-- बल्क अपलोड सेक्शन -->
       <div class="bulk-box">
         <label>बल्क स्टॉक अपलोड करें (Excel, CSV, JSON - कोई भी फ़ाइल)</label>
         <input type="file" id="bulkUploadInput" style="display:none;" onchange="handleBulkUpload(event)">
@@ -225,12 +222,22 @@
       </table>
     </div>
 
-    <!-- टैब 3: स्टोर वेबसाइट & QR + दुकान की फोटो -->
+    <!-- टैब 3: स्टोर वेबसाइट & QR + दुकान की फोटो + AI API Key सेटिंग -->
     <div id="qrTab" class="card hidden" style="text-align:center;">
       <h3 style="margin-top:0;" id="qrStoreName">स्टोर वेबसाइट</h3>
       <p id="qrStoreInfo" style="font-size:13px; color:var(--muted); margin:4px 0;"></p>
 
-      <!-- दुकान की फोटो अपलोड करने का सेक्शन -->
+      <!-- AI पर्चा स्कैनर API Key सेटिंग (GitHub Secret Scanning से सुरक्षित) -->
+      <div class="bulk-box" style="text-align:left; margin-top:12px;">
+        <label style="margin-top:0;">🤖 AI पर्चा स्कैनर (Gemini API Key)</label>
+        <p style="font-size:12px; color:var(--muted); margin:2px 0 8px;">टेढ़े और हाथ से लिखे पर्चे सही पढ़ने के लिए अपनी फ्री API Key यहाँ डालकर सेव करें।</p>
+        <div class="row" style="gap:8px;">
+          <input type="password" id="geminiKeyInput" placeholder="यहाँ अपनी API Key पेस्ट करें" style="margin-top:0;">
+          <button type="button" onclick="saveGeminiKey()" style="background:#0f766e; margin-top:0;">सेव करें</button>
+        </div>
+        <div id="geminiKeyStatus" style="font-size:12px; color:#0f766e; margin-top:6px; font-weight:600;"></div>
+      </div>
+
       <div class="bulk-box" style="text-align:left; margin-top:12px;">
         <label style="margin-top:0;">🏪 दुकान की फोटो (स्टोर फ्रंट बैनर)</label>
         <p style="font-size:12px; color:var(--muted); margin:2px 0 8px;">यह फोटो मरीजों को आपके स्टोर पेज के सबसे ऊपर दिखाई देगी।</p>
@@ -264,7 +271,135 @@
     return ts ? inventory.filter(i => i.id !== item.id && i.qty > 0 && normalizeSalt(i.salt) === ts) : [];
   }
 
-  // दुकान की फोटो को छोटा (compress) करके सेव करने का फ़ंक्शन
+  // API Key को ब्राउज़र में सुरक्षित रूप से सेव और लोड करने के लिए
+  function getGeminiKey() {
+    return (localStorage.getItem('medisiteup_gemini_key') || '').trim();
+  }
+
+  function saveGeminiKey() {
+    const key = document.getElementById('geminiKeyInput').value.trim();
+    const status = document.getElementById('geminiKeyStatus');
+    if (!key) {
+      localStorage.removeItem('medisiteup_gemini_key');
+      status.textContent = 'API Key हटा दी गई है। अब बेसिक स्कैनर (Tesseract) काम करेगा।';
+      return;
+    }
+    localStorage.setItem('medisiteup_gemini_key', key);
+    status.textContent = '✅ API Key सेव हो गई! अब AI पर्चा स्कैनर चालू है।';
+  }
+
+  function updateGeminiKeyUI() {
+    const key = getGeminiKey();
+    const input = document.getElementById('geminiKeyInput');
+    const status = document.getElementById('geminiKeyStatus');
+    if (input) input.value = key;
+    if (status) {
+      status.textContent = key ? '✅ AI पर्चा स्कैनर चालू है।' : 'अभी कोई API Key सेव नहीं है (बेसिक स्कैनर चालू)।';
+    }
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function extractMedicineTextFromImage(file) {
+    const apiKey = getGeminiKey();
+    if (!apiKey) {
+      const { data: { text } } = await Tesseract.recognize(file, 'eng');
+      return text;
+    }
+
+    const base64Data = await fileToBase64(file);
+    const mimeType = file.type || "image/jpeg";
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: "Read this medical prescription or handwritten medicine note carefully (even if rotated or sideways). Return ONLY the medicine names separated by commas. No extra words or explanation." },
+            { inline_data: { mime_type: mimeType, data: base64Data } }
+          ]
+        }]
+      })
+    });
+
+    if (!response.ok) throw new Error("Gemini API Error");
+    const result = await response.json();
+    return result?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  }
+
+  function findMatchingMedicines(extractedText) {
+    const cleanText = (extractedText || "").toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
+    const words = cleanText.split(/\s+/).filter(w => w.length >= 3);
+    return inventory.filter(item => {
+      const nameFirstWord = item.name.toLowerCase().split(' ')[0].replace(/[^a-z0-9]/g, '');
+      const saltFirstWord = (item.salt || '').toLowerCase().split(' ')[0].replace(/[^a-z0-9]/g, '');
+      return words.some(w =>
+        (nameFirstWord.length >= 3 && (w.includes(nameFirstWord) || nameFirstWord.includes(w))) ||
+        (saltFirstWord.length >= 4 && (w.includes(saltFirstWord) || saltFirstWord.includes(w)))
+      );
+    });
+  }
+
+  async function handlePublicRx(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const status = document.getElementById('pubOcrStatus');
+    status.textContent = '⏳ पर्चा पढ़ा जा रहा है...';
+
+    try {
+      const extractedText = await extractMedicineTextFromImage(file);
+      const matchedItems = findMatchingMedicines(extractedText).filter(i => i.qty > 0);
+
+      if (matchedItems.length > 0) {
+        document.getElementById('pubSearch').value = matchedItems[0].name;
+        renderPublicShowcase(matchedItems[0].name.split(' ')[0]);
+        status.textContent = `✅ पर्चे से मिली: ${matchedItems.map(i => i.name).join(', ')}`;
+      } else {
+        status.textContent = extractedText
+          ? `पर्चे में पढ़ा गया: "${extractedText.trim()}" (स्टॉक में नहीं मिली)`
+          : '❌ पर्चा साफ नहीं पढ़ा गया। कृपया नाम टाइप करें।';
+      }
+    } catch (err) {
+      status.textContent = '❌ पर्चा पढ़ने में दिक्कत आई, कृपया नाम टाइप करें।';
+    }
+    event.target.value = '';
+  }
+
+  async function handleRxImage(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const preview = document.getElementById('ocrPreview');
+    const status = document.getElementById('ocrStatus');
+    const matchesDiv = document.getElementById('ocrMatches');
+
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = 'inline-block';
+    status.textContent = '⏳ पर्चे की फोटो पढ़ी जा रही है...';
+    matchesDiv.innerHTML = '';
+
+    try {
+      const extractedText = await extractMedicineTextFromImage(file);
+      const matched = findMatchingMedicines(extractedText);
+      status.textContent = `✅ पढ़ा गया: "${extractedText.trim() || 'कुछ नहीं मिला'}"`;
+      matchesDiv.innerHTML = !matched.length
+        ? '<div style="font-size:12px; color:#dc2626;">कोई दवा ऑटो-मैच नहीं हुई। नीचे नाम टाइप करें।</div>'
+        : '<div style="font-size:12px; font-weight:700; margin-bottom:4px;">स्टॉक में मिली दवाइयाँ:</div>' +
+          matched.map(m => `<button type="button" class="alt-btn" onclick="selectSuggestion('${m.name.replace(/'/g, "\\'")}')">${m.name} (स्टॉक: ${Number(m.qty).toFixed(2).replace(/\.00$/, '')})</button>`).join('');
+    } catch (err) {
+      status.textContent = '❌ फोटो पढ़ने में दिक्कत आई। कृपया नाम खुद टाइप करें।';
+    }
+    e.target.value = '';
+  }
+
   function handleStorePhotoUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -277,17 +412,10 @@
       img.onload = function() {
         const canvas = document.createElement('canvas');
         const maxWidth = 800;
-        let width = img.width;
-        let height = img.height;
-        if (width > maxWidth) {
-          height = Math.round((height * maxWidth) / width);
-          width = maxWidth;
-        }
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
-
+        let width = img.width, height = img.height;
+        if (width > maxWidth) { height = Math.round((height * maxWidth) / width); width = maxWidth; }
+        canvas.width = width; canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
         const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
         try {
           const stores = JSON.parse(localStorage.getItem('medisiteup_stores') || '{}');
@@ -338,11 +466,7 @@
   function handleBulkUpload(event) {
     const file = event.target.files[0];
     const statusEl = document.getElementById('bulkStatus');
-    if (!file) {
-      if (statusEl) statusEl.textContent = 'कोई फ़ाइल सेलेक्ट नहीं हुई।';
-      return;
-    }
-
+    if (!file) { if (statusEl) statusEl.textContent = 'कोई फ़ाइल सेलेक्ट नहीं हुई।'; return; }
     const fileName = file.name.toLowerCase();
     if (statusEl) statusEl.textContent = '⏳ फ़ाइल पढ़ी जा रही है: ' + file.name;
 
@@ -353,12 +477,7 @@
           const data = JSON.parse(e.target.result);
           if (Array.isArray(data)) {
             let count = 0;
-            data.forEach(item => {
-              if (item.name) {
-                addOrUpdateInventoryItem(item);
-                count++;
-              }
-            });
+            data.forEach(item => { if (item.name) { addOrUpdateInventoryItem(item); count++; } });
             saveInventory();
             if (statusEl) statusEl.textContent = `✅ JSON फ़ाइल से ${count} दवाएं जुड़ गईं!`;
             alert(`JSON फ़ाइल से ${count} दवाएं जोड़ दी गईं।`);
@@ -369,8 +488,7 @@
         }
       };
       reader.readAsText(file);
-    }
-    else if (fileName.endsWith('.xlsx') || fileName.endsWith('.xls')) {
+    } else if (fileName.endsWith('.xlsx') || fileName.endsWith('.xls')) {
       const reader = new FileReader();
       reader.onload = function(e) {
         try {
@@ -402,8 +520,7 @@
         }
       };
       reader.readAsArrayBuffer(file);
-    }
-    else if (fileName.endsWith('.csv')) {
+    } else if (fileName.endsWith('.csv')) {
       Papa.parse(file, {
         header: true,
         skipEmptyLines: true,
@@ -428,8 +545,7 @@
           alert(`CSV फ़ाइल से ${count} दवाएं अपडेट कर दी गईं।`);
         }
       });
-    }
-    else {
+    } else {
       if (statusEl) statusEl.textContent = '❌ कृपया .xlsx, .xls, .csv या .json फ़ाइल चुनें।';
       alert('कृपया Excel (.xlsx/.xls), CSV (.csv) या JSON (.json) फ़ाइल ही चुनें।');
     }
@@ -448,13 +564,9 @@
     } else {
       inventory.push({
         id: Date.now().toString() + Math.random().toString(36).substr(2, 4),
-        name: item.name,
-        salt: item.salt || '',
-        price: item.price || 0,
-        tabsPerStrip: item.tabsPerStrip || 10,
-        qty: item.qty || 0,
-        note: item.note || '',
-        discount: item.discount || 0
+        name: item.name, salt: item.salt || '', price: item.price || 0,
+        tabsPerStrip: item.tabsPerStrip || 10, qty: item.qty || 0,
+        note: item.note || '', discount: item.discount || 0
       });
     }
   }
@@ -477,8 +589,7 @@
     const stores = JSON.parse(localStorage.getItem('medisiteup_stores') || '{}');
     if (!stores[id]) { msg.textContent = 'यह स्टोर रजिस्टर्ड नहीं है। कृपया पहले रजिस्ट्रेशन करें।'; return; }
     if (stores[id].pin !== pin) { msg.textContent = 'गलत पिन! कृपया सही पिन डालें।'; return; }
-    currentStoreId = id;
-    currentStoreMeta = stores[id];
+    currentStoreId = id; currentStoreMeta = stores[id];
     localStorage.setItem('medisiteup_active_session', JSON.stringify({ id, meta: currentStoreMeta }));
     openApp();
   }
@@ -498,8 +609,7 @@
     if (stores[id]) { msg.textContent = 'यह स्टोर आईडी पहले से मौजूद है। कृपया लॉगिन करें या दूसरी आईडी चुनें।'; return; }
     stores[id] = { name, pin, phone, timing, address, pharmaName, pharmaReg };
     localStorage.setItem('medisiteup_stores', JSON.stringify(stores));
-    currentStoreId = id;
-    currentStoreMeta = stores[id];
+    currentStoreId = id; currentStoreMeta = stores[id];
     localStorage.setItem('medisiteup_active_session', JSON.stringify({ id, meta: currentStoreMeta }));
     openApp();
   }
@@ -515,6 +625,7 @@
     inventory = JSON.parse(localStorage.getItem(getDbKey('inventory')) || '[]');
     currentBill = [];
     updateOwnerStorePhotoUI();
+    updateGeminiKeyUI();
     renderInventory(); renderBill(); generateQR();
   }
 
@@ -539,16 +650,9 @@
         document.getElementById('pubStoreTiming').textContent = meta.timing ? `⏰ ${meta.timing}` : '';
         document.getElementById('pubPharmaName').textContent = meta.pharmaName || '-';
         document.getElementById('pubPharmaReg').textContent = meta.pharmaReg || '-';
-
-        // ग्राहक के पेज पर दुकान की फोटो दिखाएं (अगर अपलोड की गई हो)
         const pubPhoto = document.getElementById('pubStorePhoto');
-        if (meta.photo) {
-          pubPhoto.src = meta.photo;
-          pubPhoto.classList.remove('hidden');
-        } else {
-          pubPhoto.classList.add('hidden');
-        }
-
+        if (meta.photo) { pubPhoto.src = meta.photo; pubPhoto.classList.remove('hidden'); }
+        else { pubPhoto.classList.add('hidden'); }
         renderPublicShowcase(''); return;
       }
     }
@@ -573,24 +677,6 @@
     }).join('');
   }
 
-  async function handlePublicRx(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    const status = document.getElementById('pubOcrStatus');
-    status.textContent = '⏳ पर्चा पढ़ा जा रहा है...';
-
-    try {
-      const { data: { text } } = await Tesseract.recognize(file, 'eng');
-      const lowerText = text.toLowerCase();
-      document.getElementById('pubSearch').value = text.split('\n')[0].trim();
-      renderPublicShowcase(lowerText);
-      status.textContent = '✅ पर्चे से दवाएं मिलाई गईं!';
-    } catch {
-      status.textContent = '❌ पर्चा पढ़ने में दिक्कत आई, कृपया नाम टाइप करें।';
-    }
-  }
-
   function switchTab(tabId, btn) {
     resetStockForm();
     ['billingTab', 'stockTab', 'qrTab'].forEach(id => document.getElementById(id).classList.add('hidden'));
@@ -608,37 +694,21 @@
     const qty = parseFloat(document.getElementById('invQty').value);
     const note = document.getElementById('invNote').value.trim();
     const discount = parseFloat(document.getElementById('invDiscount').value) || 0;
-
-    if (!name || isNaN(price) || isNaN(qty)) {
-      alert('कृपया दवा का नाम, रेट और मात्रा सही भरें।');
-      return;
-    }
-
+    if (!name || isNaN(price) || isNaN(qty)) { alert('कृपया दवा का नाम, रेट और मात्रा सही भरें।'); return; }
     if (editId) {
       const item = inventory.find(i => i.id === editId);
-      if (item) {
-        item.name = name;
-        item.salt = salt;
-        item.price = price;
-        item.tabsPerStrip = tabsPerStrip;
-        item.qty = qty;
-        item.note = note;
-        item.discount = discount;
-      }
+      if (item) { item.name = name; item.salt = salt; item.price = price; item.tabsPerStrip = tabsPerStrip; item.qty = qty; item.note = note; item.discount = discount; }
       alert('दवा की जानकारी अपडेट हो गई।');
     } else {
       addOrUpdateInventoryItem({ name, salt, price, tabsPerStrip, qty, note, discount, overwriteQty: true });
       alert('दवा स्टॉक में जुड़ गई।');
     }
-
-    saveInventory();
-    resetStockForm();
+    saveInventory(); resetStockForm();
   }
 
   function editStockItem(id) {
     const item = inventory.find(i => i.id === id);
     if (!item) return;
-
     document.getElementById('editItemId').value = item.id;
     document.getElementById('invName').value = item.name;
     document.getElementById('invSalt').value = item.salt || '';
@@ -647,7 +717,6 @@
     document.getElementById('invQty').value = item.qty;
     document.getElementById('invNote').value = item.note || '';
     document.getElementById('invDiscount').value = item.discount || 0;
-
     document.getElementById('stockActionBtn').textContent = 'अपडेट करें';
     document.getElementById('cancelEditBtn').classList.remove('hidden');
   }
@@ -672,10 +741,7 @@
       return `<tr><td><strong>${item.name}</strong>${item.salt ? `<span class="salt-tag">सॉल्ट: ${item.salt}</span>` : ''}${item.note ? `<small style="color:#64748b">${item.note}</small>` : ''}${item.discount > 0 ? `<small style="display:block; color:#dc2626; font-weight:700;">डिस्काउंट: ${item.discount}%</small>` : ''}</td>
         <td>₹${item.price} / पत्ता (${tabs} गोली)<br><small style="color:#0f766e;">₹${perTab.toFixed(2)} / गोली</small></td>
         <td>${Number(item.qty).toFixed(2).replace(/\.00$/, '')}</td><td>${badge}</td>
-        <td>
-          <button class="edit" onclick="editStockItem('${item.id}')">एडिट</button>
-          <button class="danger" onclick="deleteStockItem('${item.id}')">हटाएं</button>
-        </td></tr>`;
+        <td><button class="edit" onclick="editStockItem('${item.id}')">एडिट</button><button class="danger" onclick="deleteStockItem('${item.id}')">हटाएं</button></td></tr>`;
     }).join('');
   }
   function updatePricePreview() {
@@ -734,18 +800,6 @@
     currentBill.forEach(b => { const i = inventory.find(x => x.id === b.id); if (i) i.qty = Math.max(0, Number((i.qty - b.stripsNeeded).toFixed(4))); });
     saveInventory(); alert('बिल सेव हो गया और स्टॉक अपडेट कर दिया गया है!');
     currentBill = []; document.getElementById('sameSaltBox').classList.add('hidden'); renderBill();
-  }
-  async function handleRxImage(e) {
-    const file = e.target.files[0]; if (!file) return;
-    const preview = document.getElementById('ocrPreview'), status = document.getElementById('ocrStatus'), matchesDiv = document.getElementById('ocrMatches');
-    preview.src = URL.createObjectURL(file); preview.style.display = 'inline-block'; status.textContent = '⏳ पर्चे की फोटो पढ़ी जा रही है...'; matchesDiv.innerHTML = '';
-    try {
-      const { data: { text } } = await Tesseract.recognize(file, 'eng', { logger: m => { if (m.status === 'recognizing text') status.textContent = `⏳ पर्चा पढ़ा जा रहा है: ${Math.round(m.progress * 100)}%`; } });
-      const lowerText = text.toLowerCase();
-      const matched = inventory.filter(i => { const bw = i.name.toLowerCase().split(' ')[0], sw = (i.salt || '').toLowerCase().split(' ')[0]; return (bw.length >= 3 && lowerText.includes(bw)) || (sw.length >= 4 && lowerText.includes(sw)); });
-      status.textContent = '✅ पर्चा पढ़ लिया गया!';
-      matchesDiv.innerHTML = !matched.length ? '<div style="font-size:12px; color:#dc2626;">कोई दवा ऑटो-मैच नहीं हुई। नीचे नाम टाइप करें।</div>' : '<div style="font-size:12px; font-weight:700; margin-bottom:4px;">स्टॉक में मिली दवाइयाँ:</div>' + matched.map(m => `<button type="button" class="alt-btn" onclick="selectSuggestion('${m.name.replace(/'/g, "\\'")}')">${m.name} (स्टॉक: ${Number(m.qty).toFixed(2).replace(/\.00$/, '')})</button>`).join('');
-    } catch { status.textContent = '❌ फोटो पढ़ने में दिक्कत आई। कृपया नाम खुद टाइप करें।'; }
   }
   function generateQR() {
     const qrDiv = document.getElementById('qrcode'); qrDiv.innerHTML = '';
