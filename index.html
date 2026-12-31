@@ -94,6 +94,27 @@
     <div id="pubShowcase"></div>
   </div>
 
+  <!-- सुपर एडमिन पैनल (सभी स्टोर्स मैनेज करने के लिए) -->
+  <div id="superAdminSection" class="card hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2 style="margin:0; color:var(--primary);">🛡️ सुपर एडमिन पैनल</h2>
+      <button type="button" class="secondary" onclick="closeSuperAdmin()" style="width:auto; margin:0; padding:6px 12px; font-size:12px;">बंद करें</button>
+    </div>
+    <p style="font-size:13px; color:var(--muted); margin-top:0;">यहाँ से आप अपने पोर्टल पर रजिस्टर्ड सभी मेडिकल स्टोर्स को देख और मैनेज कर सकते हैं।</p>
+    <div id="adminSummary" style="background:#f0fdfa; border:1px solid #0f766e; padding:10px; border-radius:8px; margin-bottom:12px; font-size:13px; font-weight:600; color:#0f766e;"></div>
+    <table>
+      <thead>
+        <tr>
+          <th>स्टोर का नाम / ID</th>
+          <th>फ़ोन / पता</th>
+          <th>स्टॉक (दवाएं)</th>
+          <th>एक्शन</th>
+        </tr>
+      </thead>
+      <tbody id="superAdminBody"></tbody>
+    </table>
+  </div>
+
   <!-- ऑथ सेक्शन: लॉगिन और रजिस्ट्रेशन -->
   <div id="authSection" class="card">
     <div class="tabs">
@@ -111,6 +132,9 @@
       <button type="button" onclick="loginStore()">लॉगिन करें</button>
       <p id="loginMsg" style="color:var(--danger); font-size:13px; margin-top:8px;"></p>
       <div class="switch-link">नया मेडिकल स्टोर है? <a onclick="switchAuthMode('register')">यहाँ रजिस्टर करें</a></div>
+      <div class="switch-link" style="margin-top:8px;">
+        <a onclick="openSuperAdminLogin()" style="color:#475569; font-size:12px;">🛡️ सुपर एडमिन लॉगिन</a>
+      </div>
     </div>
 
     <div id="registerPage" class="hidden">
@@ -289,6 +313,7 @@
 </div>
 
 <script>
+  const SUPER_ADMIN_PIN = "admin123";
   let currentStoreId = null, currentStoreMeta = {}, inventory = [], currentBill = [];
   function getDbKey(t) { return `medisiteup_${currentStoreId}_${t}`; }
   function normalizeSalt(s) { return (s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
@@ -628,6 +653,7 @@
   function openApp() {
     document.getElementById('authSection').classList.add('hidden');
     document.getElementById('publicStoreView').classList.add('hidden');
+    document.getElementById('superAdminSection').classList.add('hidden');
     document.getElementById('appSection').classList.remove('hidden');
     document.getElementById('logoutBtn').classList.remove('hidden');
     document.getElementById('headerTitle').textContent = currentStoreMeta.name || 'Medisiteup';
@@ -653,6 +679,7 @@
         inventory = JSON.parse(localStorage.getItem(getDbKey('inventory')) || '[]');
         document.getElementById('authSection').classList.add('hidden');
         document.getElementById('appSection').classList.add('hidden');
+        document.getElementById('superAdminSection').classList.add('hidden');
         document.getElementById('publicStoreView').classList.remove('hidden');
         document.getElementById('headerTitle').textContent = meta.name;
         document.getElementById('pubStoreName').textContent = meta.name;
@@ -831,6 +858,64 @@
     const storeUrl = `${window.location.origin}${window.location.pathname}?store=${encodeURIComponent(currentStoreId)}`;
     document.getElementById('storeLinkText').textContent = storeUrl;
     new QRCode(qrDiv, { text: storeUrl, width: 180, height: 180 });
+  }
+
+  // ====== सुपर एडमिन पैनल लॉजिक ======
+  function openSuperAdminLogin() {
+    const pin = prompt("सुपर एडमिन पिन डालें:");
+    if (pin === null) return;
+    if (pin !== SUPER_ADMIN_PIN) {
+      alert("❌ गलत सुपर एडमिन पिन!");
+      return;
+    }
+    showSuperAdminPanel();
+  }
+  function showSuperAdminPanel() {
+    document.getElementById('authSection').classList.add('hidden');
+    document.getElementById('appSection').classList.add('hidden');
+    document.getElementById('publicStoreView').classList.add('hidden');
+    document.getElementById('superAdminSection').classList.remove('hidden');
+    document.getElementById('headerTitle').textContent = 'Medisiteup - Super Admin';
+    renderSuperAdminStores();
+  }
+  function closeSuperAdmin() {
+    document.getElementById('superAdminSection').classList.add('hidden');
+    document.getElementById('authSection').classList.remove('hidden');
+    document.getElementById('headerTitle').textContent = 'Medisiteup';
+  }
+  function renderSuperAdminStores() {
+    const stores = JSON.parse(localStorage.getItem('medisiteup_stores') || '{}');
+    const storeIds = Object.keys(stores);
+    const tbody = document.getElementById('superAdminBody');
+    const summary = document.getElementById('adminSummary');
+    summary.textContent = `कुल रजिस्टर्ड स्टोर्स: ${storeIds.length}`;
+    if (storeIds.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#64748b;">अभी कोई मेडिकल स्टोर रजिस्टर्ड नहीं है।</td></tr>';
+      return;
+    }
+    tbody.innerHTML = storeIds.map(id => {
+      const s = stores[id];
+      const inv = JSON.parse(localStorage.getItem(`medisiteup_${id}_inventory`) || '[]');
+      const storeUrl = `${window.location.origin}${window.location.pathname}?store=${encodeURIComponent(id)}`;
+      return `
+        <tr>
+          <td><strong>${s.name || id}</strong><br><small style="color:#64748b;">ID: ${id} | PIN: ${s.pin || '-'}</small></td>
+          <td>${s.phone ? `📞 ${s.phone}<br>` : ''}<small style="color:#64748b;">${s.address || '-'}</small></td>
+          <td>${inv.length} दवाएं</td>
+          <td>
+            <button type="button" class="edit" onclick="window.open('${storeUrl}', '_blank')">खोलें</button>
+            <button type="button" class="danger" onclick="deleteStoreByAdmin('${id}')">हटाएं</button>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+  function deleteStoreByAdmin(id) {
+    if (!confirm(`क्या आप वाकई स्टोर "${id}" और उसका सारा डेटा हटाना चाहते हैं?`)) return;
+    const stores = JSON.parse(localStorage.getItem('medisiteup_stores') || '{}');
+    delete stores[id];
+    localStorage.setItem('medisiteup_stores', JSON.stringify(stores));
+    localStorage.removeItem(`medisiteup_${id}_inventory`);
+    renderSuperAdminStores();
   }
 </script>
 </body>
