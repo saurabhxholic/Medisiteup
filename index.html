@@ -51,6 +51,7 @@
     .switch-link { text-align: center; font-size: 13px; margin-top: 12px; color: var(--muted); }
     .switch-link a { color: var(--primary); font-weight: 700; text-decoration: none; cursor: pointer; }
     .bulk-box { border: 1px dashed var(--border); padding: 12px; border-radius: 8px; background: #f8fafc; margin-bottom: 14px; }
+    .store-banner { width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; display: block; border: 1px solid #cbd5e1; }
   </style>
 </head>
 <body>
@@ -64,6 +65,8 @@
   <!-- पब्लिक स्टोरफ्रंट (बिना स्टोर लॉगिन बटन के) -->
   <div id="publicStoreView" class="card hidden">
     <div style="background:#f0fdfa; border:1px solid #0f766e; border-radius:8px; padding:12px; margin-bottom:12px; text-align:left;">
+      <!-- दुकान की फोटो (अगर ओनर ने अपलोड की है तो यहाँ दिखेगी) -->
+      <img id="pubStorePhoto" class="store-banner hidden" alt="दुकान की फोटो">
       <h2 id="pubStoreName" style="margin:0 0 6px 0; color:var(--primary); font-size:18px;"></h2>
       <p id="pubStoreAddress" style="margin:4px 0; font-size:13px;"></p>
       <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:12px; color:#475569; margin-top:6px;">
@@ -187,7 +190,7 @@
     <div id="stockTab" class="card hidden">
       <h3 style="margin-top:0;">दवा स्टॉक जोड़ें / अपडेट करें</h3>
 
-      <!-- बल्क अपलोड सेक्शन (बिना accept फ़िल्टर के ताकि हर फ़ाइल सेलेक्ट हो सके) -->
+      <!-- बल्क अपलोड सेक्शन -->
       <div class="bulk-box">
         <label>बल्क स्टॉक अपलोड करें (Excel, CSV, JSON - कोई भी फ़ाइल)</label>
         <input type="file" id="bulkUploadInput" style="display:none;" onchange="handleBulkUpload(event)">
@@ -222,10 +225,28 @@
       </table>
     </div>
 
-    <!-- टैब 3: QR -->
+    <!-- टैब 3: स्टोर वेबसाइट & QR + दुकान की फोटो -->
     <div id="qrTab" class="card hidden" style="text-align:center;">
       <h3 style="margin-top:0;" id="qrStoreName">स्टोर वेबसाइट</h3>
       <p id="qrStoreInfo" style="font-size:13px; color:var(--muted); margin:4px 0;"></p>
+
+      <!-- दुकान की फोटो अपलोड करने का सेक्शन -->
+      <div class="bulk-box" style="text-align:left; margin-top:12px;">
+        <label style="margin-top:0;">🏪 दुकान की फोटो (स्टोर फ्रंट बैनर)</label>
+        <p style="font-size:12px; color:var(--muted); margin:2px 0 8px;">यह फोटो मरीजों को आपके स्टोर पेज के सबसे ऊपर दिखाई देगी।</p>
+        <img id="ownerStorePhotoPreview" class="store-banner hidden" alt="दुकान की फोटो प्रीव्यू">
+        <input type="file" id="storePhotoInput" accept="image/*" style="display:none;" onchange="handleStorePhotoUpload(event)">
+        <div class="row" style="gap:8px;">
+          <button type="button" onclick="document.getElementById('storePhotoInput').click()" style="background:#2563eb; margin-top:0;">
+            📷 दुकान की फोटो चुनें / बदलें
+          </button>
+          <button type="button" id="removeStorePhotoBtn" class="secondary hidden" onclick="removeStorePhoto()" style="background:#dc2626; margin-top:0;">
+            🗑️ फोटो हटाएं
+          </button>
+        </div>
+        <div id="storePhotoStatus" style="font-size:12px; color:#0f766e; margin-top:6px; font-weight:600;"></div>
+      </div>
+
       <p style="font-size:13px; color:var(--muted);">मरीज इस QR कोड को स्कैन करके आपके स्टोर की जानकारी और उपलब्ध दवाइयाँ देख सकते हैं।</p>
       <div id="qrcode"></div>
       <p id="storeLinkText" style="font-size:12px; word-break:break-all; color:var(--primary);"></p>
@@ -241,6 +262,77 @@
   function getSameSaltAlternatives(item) {
     const ts = normalizeSalt(item.salt);
     return ts ? inventory.filter(i => i.id !== item.id && i.qty > 0 && normalizeSalt(i.salt) === ts) : [];
+  }
+
+  // दुकान की फोटो को छोटा (compress) करके सेव करने का फ़ंक्शन
+  function handleStorePhotoUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const statusEl = document.getElementById('storePhotoStatus');
+    statusEl.textContent = '⏳ फोटो सेट की जा रही है...';
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const maxWidth = 800;
+        let width = img.width;
+        let height = img.height;
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+        try {
+          const stores = JSON.parse(localStorage.getItem('medisiteup_stores') || '{}');
+          if (stores[currentStoreId]) {
+            stores[currentStoreId].photo = dataUrl;
+            localStorage.setItem('medisiteup_stores', JSON.stringify(stores));
+            currentStoreMeta.photo = dataUrl;
+            localStorage.setItem('medisiteup_active_session', JSON.stringify({ id: currentStoreId, meta: currentStoreMeta }));
+          }
+          updateOwnerStorePhotoUI();
+          statusEl.textContent = '✅ दुकान की फोटो सेव हो गई! अब यह स्टोर फ्रंट पर दिखेगी।';
+        } catch (err) {
+          statusEl.textContent = '❌ फोटो बहुत बड़ी है, कृपया कोई दूसरी फोटो चुनें।';
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+    event.target.value = '';
+  }
+
+  function removeStorePhoto() {
+    const stores = JSON.parse(localStorage.getItem('medisiteup_stores') || '{}');
+    if (stores[currentStoreId]) {
+      delete stores[currentStoreId].photo;
+      localStorage.setItem('medisiteup_stores', JSON.stringify(stores));
+      delete currentStoreMeta.photo;
+      localStorage.setItem('medisiteup_active_session', JSON.stringify({ id: currentStoreId, meta: currentStoreMeta }));
+    }
+    updateOwnerStorePhotoUI();
+    document.getElementById('storePhotoStatus').textContent = 'फोटो हटा दी गई है।';
+  }
+
+  function updateOwnerStorePhotoUI() {
+    const preview = document.getElementById('ownerStorePhotoPreview');
+    const removeBtn = document.getElementById('removeStorePhotoBtn');
+    if (currentStoreMeta && currentStoreMeta.photo) {
+      preview.src = currentStoreMeta.photo;
+      preview.classList.remove('hidden');
+      removeBtn.classList.remove('hidden');
+    } else {
+      preview.src = '';
+      preview.classList.add('hidden');
+      removeBtn.classList.add('hidden');
+    }
   }
 
   function handleBulkUpload(event) {
@@ -422,6 +514,7 @@
     document.getElementById('qrStoreInfo').textContent = [currentStoreMeta.address, currentStoreMeta.phone, currentStoreMeta.timing].filter(Boolean).join(' • ');
     inventory = JSON.parse(localStorage.getItem(getDbKey('inventory')) || '[]');
     currentBill = [];
+    updateOwnerStorePhotoUI();
     renderInventory(); renderBill(); generateQR();
   }
 
@@ -446,6 +539,16 @@
         document.getElementById('pubStoreTiming').textContent = meta.timing ? `⏰ ${meta.timing}` : '';
         document.getElementById('pubPharmaName').textContent = meta.pharmaName || '-';
         document.getElementById('pubPharmaReg').textContent = meta.pharmaReg || '-';
+
+        // ग्राहक के पेज पर दुकान की फोटो दिखाएं (अगर अपलोड की गई हो)
+        const pubPhoto = document.getElementById('pubStorePhoto');
+        if (meta.photo) {
+          pubPhoto.src = meta.photo;
+          pubPhoto.classList.remove('hidden');
+        } else {
+          pubPhoto.classList.add('hidden');
+        }
+
         renderPublicShowcase(''); return;
       }
     }
