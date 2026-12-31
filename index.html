@@ -45,6 +45,8 @@
     .alt-btn:hover { background: #1d4ed8; }
     .salt-tag { font-size: 11px; color: #0f766e; font-weight: 600; display: block; margin-top: 2px; }
     .calc-preview { font-size: 12px; color: #0f766e; font-weight: 600; margin-top: 6px; }
+    .switch-link { text-align: center; font-size: 13px; margin-top: 12px; color: var(--muted); }
+    .switch-link a { color: var(--primary); font-weight: 700; text-decoration: none; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -76,27 +78,48 @@
     <button type="button" onclick="window.location.href = window.location.pathname" class="secondary" style="margin-top:14px;">स्टोर ओनर लॉगिन पर जाएं</button>
   </div>
 
-  <!-- लॉगिन / रजिस्टर स्क्रीन -->
+  <!-- ऑथ सेक्शन: लॉगिन और रजिस्ट्रेशन (अलग-अलग पेज) -->
   <div id="authSection" class="card">
-    <h2 style="margin-top:0;">मेडिकल स्टोर लॉगिन / नया स्टोर जोड़ें</h2>
-    <p style="font-size:13px; color:var(--muted);">हर स्टोर का डेटा उसकी Store ID के अनुसार अलग से सेव होगा।</p>
-    <div class="row">
-      <div><label>स्टोर आईडी (Store ID - बिना स्पेस के)</label><input type="text" id="storeIdInput" placeholder="उदा: shiva_medical"></div>
-      <div><label>पिन / पासवर्ड</label><input type="password" id="storePinInput" placeholder="4 या अधिक अंकों का पिन"></div>
+    <div class="tabs">
+      <button type="button" id="tabLoginBtn" class="tab-btn active" onclick="switchAuthMode('login')">लॉगिन (Login)</button>
+      <button type="button" id="tabRegisterBtn" class="tab-btn" onclick="switchAuthMode('register')">नया रजिस्ट्रेशन (Register)</button>
     </div>
-    <p style="font-size:12px; color:var(--muted); margin:10px 0 4px;">नए स्टोर के लिए नीचे की जानकारी भी भरें:</p>
-    <label>स्टोर का नाम</label><input type="text" id="storeNameInput" placeholder="उदा: शिवा मेडिकल स्टोर">
-    <div class="row">
-      <div><label>मोबाइल नंबर</label><input type="tel" id="storePhoneInput" placeholder="उदा: 9876543210"></div>
-      <div><label>खुलने का समय</label><input type="text" id="storeTimingInput" placeholder="उदा: सुबह 8 से रात 10 बजे"></div>
+
+    <!-- 1. लॉगिन पेज -->
+    <div id="loginPage">
+      <h2 style="margin-top:0;">मेडिकल स्टोर लॉगिन</h2>
+      <p style="font-size:13px; color:var(--muted);">अपने स्टोर का डैशबोर्ड खोलने के लिए Store ID और पिन डालें।</p>
+      <label>स्टोर आईडी (Store ID - बिना स्पेस के)</label>
+      <input type="text" id="loginStoreId" placeholder="उदा: shiva_medical">
+      <label>पिन / पासवर्ड</label>
+      <input type="password" id="loginStorePin" placeholder="अपना पिन डालें">
+      <button type="button" onclick="loginStore()">लॉगिन करें</button>
+      <p id="loginMsg" style="color:var(--danger); font-size:13px; margin-top:8px;"></p>
+      <div class="switch-link">नया मेडिकल स्टोर है? <a onclick="switchAuthMode('register')">यहाँ रजिस्टर करें</a></div>
     </div>
-    <label>स्टोर का पूरा पता</label><input type="text" id="storeAddressInput" placeholder="उदा: मेन मार्केट, सुल्तानपुर">
-    <div class="row">
-      <div><label>फार्मासिस्ट का नाम</label><input type="text" id="pharmaNameInput" placeholder="उदा: राजेश वर्मा"></div>
-      <div><label>फार्मासिस्ट रजिस्ट्रेशन नंबर</label><input type="text" id="pharmaRegInput" placeholder="उदा: UPPC-12345"></div>
+
+    <!-- 2. रजिस्ट्रेशन पेज -->
+    <div id="registerPage" class="hidden">
+      <h2 style="margin-top:0;">नया मेडिकल स्टोर रजिस्टर करें</h2>
+      <p style="font-size:13px; color:var(--muted);">हर स्टोर का डेटा उसकी Store ID के अनुसार अलग से सेव होगा।</p>
+      <div class="row">
+        <div><label>स्टोर आईडी (Store ID - बिना स्पेस के)</label><input type="text" id="regStoreId" placeholder="उदा: shiva_medical"></div>
+        <div><label>पिन / पासवर्ड</label><input type="password" id="regStorePin" placeholder="4 या अधिक अंकों का पिन"></div>
+      </div>
+      <label>स्टोर का नाम</label><input type="text" id="regStoreName" placeholder="उदा: शिवा मेडिकल स्टोर">
+      <div class="row">
+        <div><label>मोबाइल नंबर</label><input type="tel" id="regStorePhone" placeholder="उदा: 9876543210"></div>
+        <div><label>खुलने का समय</label><input type="text" id="regStoreTiming" placeholder="उदा: सुबह 8 से रात 10 बजे"></div>
+      </div>
+      <label>स्टोर का पूरा पता</label><input type="text" id="regStoreAddress" placeholder="उदा: मेन मार्केट, सुल्तानपुर">
+      <div class="row">
+        <div><label>फार्मासिस्ट का नाम</label><input type="text" id="regPharmaName" placeholder="उदा: राजेश वर्मा"></div>
+        <div><label>फार्मासिस्ट रजिस्ट्रेशन नंबर</label><input type="text" id="regPharmaReg" placeholder="उदा: UPPC-12345"></div>
+      </div>
+      <button type="button" onclick="registerStore()">नया स्टोर रजिस्टर करें</button>
+      <p id="regMsg" style="color:var(--danger); font-size:13px; margin-top:8px;"></p>
+      <div class="switch-link">पहले से अकाउंट है? <a onclick="switchAuthMode('login')">लॉगिन पर जाएं</a></div>
     </div>
-    <button onclick="loginOrRegister()">स्टोर खोलें / रजिस्टर करें</button>
-    <p id="authMsg" style="color:var(--danger); font-size:13px; margin-top:8px;"></p>
   </div>
 
   <!-- मुख्य डैशबोर्ड -->
@@ -194,31 +217,52 @@
     const ts = normalizeSalt(item.salt);
     return ts ? inventory.filter(i => i.id !== item.id && i.qty > 0 && normalizeSalt(i.salt) === ts) : [];
   }
-  function loginOrRegister() {
-    const id = document.getElementById('storeIdInput').value.trim().toLowerCase().replace(/\s+/g, '_');
-    const pin = document.getElementById('storePinInput').value.trim();
-    const name = document.getElementById('storeNameInput').value.trim();
-    const phone = document.getElementById('storePhoneInput').value.trim();
-    const timing = document.getElementById('storeTimingInput').value.trim();
-    const address = document.getElementById('storeAddressInput').value.trim();
-    const pharmaName = document.getElementById('pharmaNameInput').value.trim();
-    const pharmaReg = document.getElementById('pharmaRegInput').value.trim();
-    const msg = document.getElementById('authMsg');
+
+  function switchAuthMode(mode) {
+    const isLogin = mode === 'login';
+    document.getElementById('loginPage').classList.toggle('hidden', !isLogin);
+    document.getElementById('registerPage').classList.toggle('hidden', isLogin);
+    document.getElementById('tabLoginBtn').classList.toggle('active', isLogin);
+    document.getElementById('tabRegisterBtn').classList.toggle('active', !isLogin);
+    document.getElementById('loginMsg').textContent = '';
+    document.getElementById('regMsg').textContent = '';
+  }
+
+  function loginStore() {
+    const id = document.getElementById('loginStoreId').value.trim().toLowerCase().replace(/\s+/g, '_');
+    const pin = document.getElementById('loginStorePin').value.trim();
+    const msg = document.getElementById('loginMsg');
     if (!id || !pin) { msg.textContent = 'कृपया स्टोर आईडी और पिन डालें।'; return; }
     const stores = JSON.parse(localStorage.getItem('medisiteup_stores') || '{}');
-    if (stores[id]) {
-      if (stores[id].pin !== pin) { msg.textContent = 'गलत पिन! कृपया सही पिन डालें।'; return; }
-      currentStoreMeta = stores[id];
-    } else {
-      if (!name) { msg.textContent = 'नए स्टोर के लिए स्टोर का नाम भी डालें।'; return; }
-      stores[id] = { name, pin, phone, timing, address, pharmaName, pharmaReg };
-      localStorage.setItem('medisiteup_stores', JSON.stringify(stores));
-      currentStoreMeta = stores[id];
-    }
+    if (!stores[id]) { msg.textContent = 'यह स्टोर रजिस्टर्ड नहीं है। कृपया पहले रजिस्ट्रेशन करें।'; return; }
+    if (stores[id].pin !== pin) { msg.textContent = 'गलत पिन! कृपया सही पिन डालें।'; return; }
     currentStoreId = id;
+    currentStoreMeta = stores[id];
     localStorage.setItem('medisiteup_active_session', JSON.stringify({ id, meta: currentStoreMeta }));
     openApp();
   }
+
+  function registerStore() {
+    const id = document.getElementById('regStoreId').value.trim().toLowerCase().replace(/\s+/g, '_');
+    const pin = document.getElementById('regStorePin').value.trim();
+    const name = document.getElementById('regStoreName').value.trim();
+    const phone = document.getElementById('regStorePhone').value.trim();
+    const timing = document.getElementById('regStoreTiming').value.trim();
+    const address = document.getElementById('regStoreAddress').value.trim();
+    const pharmaName = document.getElementById('regPharmaName').value.trim();
+    const pharmaReg = document.getElementById('regPharmaReg').value.trim();
+    const msg = document.getElementById('regMsg');
+    if (!id || !pin || !name) { msg.textContent = 'कृपया स्टोर आईडी, पिन और स्टोर का नाम ज़रूर भरें।'; return; }
+    const stores = JSON.parse(localStorage.getItem('medisiteup_stores') || '{}');
+    if (stores[id]) { msg.textContent = 'यह स्टोर आईडी पहले से मौजूद है। कृपया लॉगिन करें या दूसरी आईडी चुनें।'; return; }
+    stores[id] = { name, pin, phone, timing, address, pharmaName, pharmaReg };
+    localStorage.setItem('medisiteup_stores', JSON.stringify(stores));
+    currentStoreId = id;
+    currentStoreMeta = stores[id];
+    localStorage.setItem('medisiteup_active_session', JSON.stringify({ id, meta: currentStoreMeta }));
+    openApp();
+  }
+
   function openApp() {
     document.getElementById('authSection').classList.add('hidden');
     document.getElementById('publicStoreView').classList.add('hidden');
@@ -231,9 +275,11 @@
     currentBill = [];
     renderInventory(); renderBill(); generateQR();
   }
+
   document.getElementById('logoutBtn').addEventListener('click', () => {
     localStorage.removeItem('medisiteup_active_session'); location.reload();
   });
+
   window.addEventListener('load', () => {
     const publicStoreId = new URLSearchParams(window.location.search).get('store');
     if (publicStoreId) {
@@ -257,6 +303,7 @@
     const session = JSON.parse(localStorage.getItem('medisiteup_active_session') || 'null');
     if (session && session.id) { currentStoreId = session.id; currentStoreMeta = session.meta || { name: 'Medisiteup' }; openApp(); }
   });
+
   function renderPublicShowcase(searchQuery = '') {
     const pubBox = document.getElementById('pubShowcase');
     const available = inventory.filter(i => i.qty > 0);
@@ -273,12 +320,14 @@
       </div>`;
     }).join('');
   }
+
   function switchTab(tabId, btn) {
     ['billingTab', 'stockTab', 'qrTab'].forEach(id => document.getElementById(id).classList.add('hidden'));
     document.getElementById(tabId).classList.remove('hidden');
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('#appSection .tab-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
   }
+
   function addStockItem() {
     const name = document.getElementById('invName').value.trim(), salt = document.getElementById('invSalt').value.trim();
     const price = parseFloat(document.getElementById('invPrice').value), tabsPerStrip = parseInt(document.getElementById('invTabsPerStrip').value) || 10;
