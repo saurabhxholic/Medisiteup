@@ -7,18 +7,7 @@
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    :root {
-      --primary: #0f766e;
-      --primary-dark: #115e59;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --danger: #dc2626;
-      --border: #cbd5e1;
-      --alt-bg: #eff6ff;
-      --alt-border: #3b82f6;
-    }
+    :root { --primary: #0f766e; --primary-dark: #115e59; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --danger: #dc2626; --border: #cbd5e1; --alt-bg: #eff6ff; --alt-border: #3b82f6; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
     header { background: var(--primary); color: white; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
@@ -66,7 +55,6 @@
 </header>
 
 <div class="container">
-
   <!-- पब्लिक स्टोरफ्रंट -->
   <div id="publicStoreView" class="card hidden">
     <div style="background:#f0fdfa; border:1px solid #0f766e; border-radius:8px; padding:12px; margin-bottom:12px; text-align:left;">
@@ -81,11 +69,9 @@
         <div><strong>रजिस्ट्रेशन संख्या:</strong> <span id="pubPharmaReg"></span></div>
       </div>
     </div>
-
     <div style="text-align:center; margin-bottom:10px;">
       <input type="text" id="pubSearch" placeholder="दवा का नाम लिखकर खोजें..." oninput="renderPublicShowcase(this.value)" style="margin-bottom:0;">
     </div>
-
     <div id="pubShowcase"></div>
     <button type="button" onclick="window.location.href = window.location.pathname" class="secondary" style="margin-top:14px;">स्टोर ओनर लॉगिन पर जाएं</button>
   </div>
@@ -95,39 +81,19 @@
     <h2 style="margin-top:0;">मेडिकल स्टोर लॉगिन / नया स्टोर जोड़ें</h2>
     <p style="font-size:13px; color:var(--muted);">हर स्टोर का डेटा उसकी Store ID के अनुसार अलग से सेव होगा।</p>
     <div class="row">
-      <div>
-        <label>स्टोर आईडी (Store ID - बिना स्पेस के)</label>
-        <input type="text" id="storeIdInput" placeholder="उदा: shiva_medical">
-      </div>
-      <div>
-        <label>पिन / पासवर्ड</label>
-        <input type="password" id="storePinInput" placeholder="4 या अधिक अंकों का पिन">
-      </div>
+      <div><label>स्टोर आईडी (Store ID - बिना स्पेस के)</label><input type="text" id="storeIdInput" placeholder="उदा: shiva_medical"></div>
+      <div><label>पिन / पासवर्ड</label><input type="password" id="storePinInput" placeholder="4 या अधिक अंकों का पिन"></div>
     </div>
     <p style="font-size:12px; color:var(--muted); margin:10px 0 4px;">नए स्टोर के लिए नीचे की जानकारी भी भरें:</p>
-    <label>स्टोर का नाम</label>
-    <input type="text" id="storeNameInput" placeholder="उदा: शिवा मेडिकल स्टोर">
+    <label>स्टोर का नाम</label><input type="text" id="storeNameInput" placeholder="उदा: शिवा मेडिकल स्टोर">
     <div class="row">
-      <div>
-        <label>मोबाइल नंबर</label>
-        <input type="tel" id="storePhoneInput" placeholder="उदा: 9876543210">
-      </div>
-      <div>
-        <label>खुलने का समय</label>
-        <input type="text" id="storeTimingInput" placeholder="उदा: सुबह 8 से रात 10 बजे">
-      </div>
+      <div><label>मोबाइल नंबर</label><input type="tel" id="storePhoneInput" placeholder="उदा: 9876543210"></div>
+      <div><label>खुलने का समय</label><input type="text" id="storeTimingInput" placeholder="उदा: सुबह 8 से रात 10 बजे"></div>
     </div>
-    <label>स्टोर का पूरा पता</label>
-    <input type="text" id="storeAddressInput" placeholder="उदा: मेन मार्केट, सुल्तानपुर">
+    <label>स्टोर का पूरा पता</label><input type="text" id="storeAddressInput" placeholder="उदा: मेन मार्केट, सुल्तानपुर">
     <div class="row">
-      <div>
-        <label>फार्मासिस्ट का नाम</label>
-        <input type="text" id="pharmaNameInput" placeholder="उदा: राजेश वर्मा">
-      </div>
-      <div>
-        <label>फार्मासिस्ट रजिस्ट्रेशन नंबर</label>
-        <input type="text" id="pharmaRegInput" placeholder="उदा: UPPC-12345">
-      </div>
+      <div><label>फार्मासिस्ट का नाम</label><input type="text" id="pharmaNameInput" placeholder="उदा: राजेश वर्मा"></div>
+      <div><label>फार्मासिस्ट रजिस्ट्रेशन नंबर</label><input type="text" id="pharmaRegInput" placeholder="उदा: UPPC-12345"></div>
     </div>
     <button onclick="loginOrRegister()">स्टोर खोलें / रजिस्टर करें</button>
     <p id="authMsg" style="color:var(--danger); font-size:13px; margin-top:8px;"></p>
@@ -144,7 +110,6 @@
     <!-- टैब 1: बिलिंग -->
     <div id="billingTab" class="card">
       <h3 style="margin-top:0;">पर्चा स्कैन और बिलिंग</h3>
-
       <div class="camera-box">
         <div style="font-size:14px; font-weight:600; margin-bottom:6px;">पर्चे की फोटो खींचें (स्टॉक और सेम सॉल्ट ऑटो-मैच)</div>
         <input type="file" id="rxCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleRxImage(event)">
@@ -153,7 +118,6 @@
         <img id="ocrPreview" alt="पर्चा प्रीव्यू">
         <div id="ocrMatches" style="text-align:left; margin-top:10px;"></div>
       </div>
-
       <div class="row-3">
         <div style="position:relative;">
           <label>दवा का नाम या सॉल्ट लिखें</label>
@@ -174,108 +138,62 @@
       </div>
       <div id="pricePreview" class="calc-preview"></div>
       <button type="button" onclick="addToBill()">बिल में जोड़ें</button>
-
       <div id="sameSaltBox" class="alt-box hidden"></div>
-
       <h4 style="margin-bottom:4px;">मौजूदा बिल</h4>
       <table>
-        <thead>
-          <tr><th>दवा / सॉल्ट</th><th>मात्रा</th><th>रेट (₹)</th><th>कुल (₹)</th><th></th></tr>
-        </thead>
+        <thead><tr><th>दवा / सॉल्ट</th><th>मात्रा</th><th>रेट (₹)</th><th>कुल (₹)</th><th></th></tr></thead>
         <tbody id="billBody"></tbody>
       </table>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; font-weight:700; font-size:16px;">
-        <span>कुल राशि:</span>
-        <span id="billTotal">₹0.00</span>
+        <span>कुल राशि:</span><span id="billTotal">₹0.00</span>
       </div>
       <button type="button" onclick="finalizeBill()">बिल सेव करें और स्टॉक घटाएं</button>
     </div>
 
-    <!-- टैब 2: स्टॉक (इन्वेंटरी) -->
+    <!-- टैब 2: स्टॉक -->
     <div id="stockTab" class="card hidden">
       <h3 style="margin-top:0;">दवा स्टॉक जोड़ें / अपडेट करें</h3>
       <div class="row">
-        <div>
-          <label>दवा का नाम (ब्रांड)</label>
-          <input type="text" id="invName" placeholder="उदा: Dolo 650 / Calpol 650">
-        </div>
-        <div>
-          <label>सॉल्ट / फॉर्मूला (सेम सॉल्ट मैच के लिए)</label>
-          <input type="text" id="invSalt" placeholder="उदा: Paracetamol 650mg">
-        </div>
+        <div><label>दवा का नाम (ब्रांड)</label><input type="text" id="invName" placeholder="उदा: Dolo 650 / Calpol 650"></div>
+        <div><label>सॉल्ट / फॉर्मूला</label><input type="text" id="invSalt" placeholder="उदा: Paracetamol 650mg"></div>
       </div>
       <div class="row-3">
-        <div>
-          <label>पूरे पत्ते का रेट (₹)</label>
-          <input type="number" id="invPrice" placeholder="उदा: 250" step="0.01">
-        </div>
-        <div>
-          <label>1 पत्ते में कितनी गोली?</label>
-          <input type="number" id="invTabsPerStrip" value="10" min="1" placeholder="उदा: 10">
-        </div>
-        <div>
-          <label>उपलब्ध पत्ते (Stock)</label>
-          <input type="number" id="invQty" placeholder="उदा: 20" step="0.01">
-        </div>
+        <div><label>पूरे पत्ते का रेट (₹)</label><input type="number" id="invPrice" placeholder="उदा: 250" step="0.01"></div>
+        <div><label>1 पत्ते में कितनी गोली?</label><input type="number" id="invTabsPerStrip" value="10" min="1"></div>
+        <div><label>उपलब्ध पत्ते (Stock)</label><input type="number" id="invQty" placeholder="उदा: 20" step="0.01"></div>
       </div>
       <div class="row">
-        <div>
-          <label>कंपनी का नाम (वैकल्पिक)</label>
-          <input type="text" id="invNote" placeholder="उदा: Micro Labs / GSK">
-        </div>
-        <div>
-          <label>डिस्काउंट % (मरीजों के लिए, वैकल्पिक)</label>
-          <input type="number" id="invDiscount" placeholder="0" min="0" max="100">
-        </div>
+        <div><label>कंपनी का नाम (वैकल्पिक)</label><input type="text" id="invNote" placeholder="उदा: Micro Labs / GSK"></div>
+        <div><label>डिस्काउंट % (मरीजों के लिए)</label><input type="number" id="invDiscount" placeholder="0" min="0" max="100"></div>
       </div>
       <button type="button" onclick="addStockItem()">स्टॉक में सेव करें</button>
-
       <h4 style="margin-bottom:4px;">आपका मौजूदा स्टॉक</h4>
       <table>
-        <thead>
-          <tr><th>दवा / सॉल्ट / कंपनी</th><th>रेट (पत्ता / गोली)</th><th>स्टॉक (पत्ते)</th><th>स्टेटस</th><th></th></tr>
-        </thead>
+        <thead><tr><th>दवा / सॉल्ट / कंपनी</th><th>रेट (पत्ता / गोली)</th><th>स्टॉक (पत्ते)</th><th>स्टेटस</th><th></th></tr></thead>
         <tbody id="stockBody"></tbody>
       </table>
     </div>
 
-    <!-- टैब 3: स्टोर वेबसाइट और QR कोड -->
+    <!-- टैब 3: QR -->
     <div id="qrTab" class="card hidden" style="text-align:center;">
       <h3 style="margin-top:0;" id="qrStoreName">स्टोर वेबसाइट</h3>
       <p id="qrStoreInfo" style="font-size:13px; color:var(--muted); margin:4px 0;"></p>
-      <p style="font-size:13px; color:var(--muted);">मरीज इस QR कोड को स्कैन करके आपके स्टोर की जानकारी और लिंक देख सकते हैं।</p>
+      <p style="font-size:13px; color:var(--muted);">मरीज इस QR कोड को स्कैन करके आपके स्टोर की जानकारी और उपलब्ध दवाइयाँ देख सकते हैं।</p>
       <div id="qrcode"></div>
       <p id="storeLinkText" style="font-size:12px; word-break:break-all; color:var(--primary);"></p>
       <button type="button" onclick="window.print()">QR कोड प्रिंट करें</button>
     </div>
   </div>
-
 </div>
 
 <script>
-  let currentStoreId = null;
-  let currentStoreMeta = {};
-  let inventory = [];
-  let currentBill = [];
-
-  function getDbKey(type) {
-    return `medisiteup_${currentStoreId}_${type}`;
+  let currentStoreId = null, currentStoreMeta = {}, inventory = [], currentBill = [];
+  function getDbKey(t) { return `medisiteup_${currentStoreId}_${t}`; }
+  function normalizeSalt(s) { return (s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+  function getSameSaltAlternatives(item) {
+    const ts = normalizeSalt(item.salt);
+    return ts ? inventory.filter(i => i.id !== item.id && i.qty > 0 && normalizeSalt(i.salt) === ts) : [];
   }
-
-  function normalizeSalt(salt) {
-    return (salt || '').toLowerCase().replace(/\s+/g, ' ').trim();
-  }
-
-  function getSameSaltAlternatives(targetItem) {
-    const targetSalt = normalizeSalt(targetItem.salt);
-    if (!targetSalt) return [];
-    return inventory.filter(i =>
-      i.id !== targetItem.id &&
-      i.qty > 0 &&
-      normalizeSalt(i.salt) === targetSalt
-    );
-  }
-
   function loginOrRegister() {
     const id = document.getElementById('storeIdInput').value.trim().toLowerCase().replace(/\s+/g, '_');
     const pin = document.getElementById('storePinInput').value.trim();
@@ -286,34 +204,21 @@
     const pharmaName = document.getElementById('pharmaNameInput').value.trim();
     const pharmaReg = document.getElementById('pharmaRegInput').value.trim();
     const msg = document.getElementById('authMsg');
-
-    if (!id || !pin) {
-      msg.textContent = 'कृपया स्टोर आईडी और पिन डालें।';
-      return;
-    }
-
+    if (!id || !pin) { msg.textContent = 'कृपया स्टोर आईडी और पिन डालें।'; return; }
     const stores = JSON.parse(localStorage.getItem('medisiteup_stores') || '{}');
     if (stores[id]) {
-      if (stores[id].pin !== pin) {
-        msg.textContent = 'गलत पिन! कृपया सही पिन डालें।';
-        return;
-      }
+      if (stores[id].pin !== pin) { msg.textContent = 'गलत पिन! कृपया सही पिन डालें।'; return; }
       currentStoreMeta = stores[id];
     } else {
-      if (!name) {
-        msg.textContent = 'नए स्टोर के लिए स्टोर का नाम भी डालें।';
-        return;
-      }
+      if (!name) { msg.textContent = 'नए स्टोर के लिए स्टोर का नाम भी डालें।'; return; }
       stores[id] = { name, pin, phone, timing, address, pharmaName, pharmaReg };
       localStorage.setItem('medisiteup_stores', JSON.stringify(stores));
       currentStoreMeta = stores[id];
     }
-
     currentStoreId = id;
     localStorage.setItem('medisiteup_active_session', JSON.stringify({ id, meta: currentStoreMeta }));
     openApp();
   }
-
   function openApp() {
     document.getElementById('authSection').classList.add('hidden');
     document.getElementById('publicStoreView').classList.add('hidden');
@@ -321,36 +226,24 @@
     document.getElementById('logoutBtn').classList.remove('hidden');
     document.getElementById('headerTitle').textContent = currentStoreMeta.name || 'Medisiteup';
     document.getElementById('qrStoreName').textContent = currentStoreMeta.name || 'स्टोर वेबसाइट';
-    document.getElementById('qrStoreInfo').textContent =
-      [currentStoreMeta.address, currentStoreMeta.phone, currentStoreMeta.timing].filter(Boolean).join(' • ');
-
+    document.getElementById('qrStoreInfo').textContent = [currentStoreMeta.address, currentStoreMeta.phone, currentStoreMeta.timing].filter(Boolean).join(' • ');
     inventory = JSON.parse(localStorage.getItem(getDbKey('inventory')) || '[]');
     currentBill = [];
-    renderInventory();
-    renderBill();
-    generateQR();
+    renderInventory(); renderBill(); generateQR();
   }
-
   document.getElementById('logoutBtn').addEventListener('click', () => {
-    localStorage.removeItem('medisiteup_active_session');
-    location.reload();
+    localStorage.removeItem('medisiteup_active_session'); location.reload();
   });
-
   window.addEventListener('load', () => {
-    const params = new URLSearchParams(window.location.search);
-    const publicStoreId = params.get('store');
-
+    const publicStoreId = new URLSearchParams(window.location.search).get('store');
     if (publicStoreId) {
-      const stores = JSON.parse(localStorage.getItem('medisiteup_stores') || '{}');
-      const meta = stores[publicStoreId.toLowerCase()];
+      const meta = JSON.parse(localStorage.getItem('medisiteup_stores') || '{}')[publicStoreId.toLowerCase()];
       if (meta) {
         currentStoreId = publicStoreId;
         inventory = JSON.parse(localStorage.getItem(getDbKey('inventory')) || '[]');
-
         document.getElementById('authSection').classList.add('hidden');
         document.getElementById('appSection').classList.add('hidden');
         document.getElementById('publicStoreView').classList.remove('hidden');
-        
         document.getElementById('headerTitle').textContent = meta.name;
         document.getElementById('pubStoreName').textContent = meta.name;
         document.getElementById('pubStoreAddress').textContent = meta.address ? `पता: ${meta.address}` : '';
@@ -358,400 +251,135 @@
         document.getElementById('pubStoreTiming').textContent = meta.timing ? `⏰ ${meta.timing}` : '';
         document.getElementById('pubPharmaName').textContent = meta.pharmaName || '-';
         document.getElementById('pubPharmaReg').textContent = meta.pharmaReg || '-';
-
-        renderPublicShowcase('');
-        return;
+        renderPublicShowcase(''); return;
       }
     }
-
     const session = JSON.parse(localStorage.getItem('medisiteup_active_session') || 'null');
-    if (session && session.id) {
-      currentStoreId = session.id;
-      currentStoreMeta = session.meta || { name: session.name || 'Medisiteup' };
-      openApp();
-    }
+    if (session && session.id) { currentStoreId = session.id; currentStoreMeta = session.meta || { name: 'Medisiteup' }; openApp(); }
   });
-
   function renderPublicShowcase(searchQuery = '') {
     const pubBox = document.getElementById('pubShowcase');
-    pubBox.innerHTML = '';
-
     const available = inventory.filter(i => i.qty > 0);
-    if (available.length === 0) {
-      pubBox.innerHTML = '<div style="text-align:center; padding:20px; color:#64748b;">वर्तमान में कोई दवा स्टॉक में उपलब्ध नहीं है।</div>';
-      return;
-    }
-
+    if (!available.length) { pubBox.innerHTML = '<div style="text-align:center; padding:20px; color:#64748b;">वर्तमान में कोई दवा स्टॉक में उपलब्ध नहीं है।</div>'; return; }
     const q = searchQuery.trim().toLowerCase();
     const filtered = q ? available.filter(i => i.name.toLowerCase().includes(q) || (i.salt && i.salt.toLowerCase().includes(q))) : available;
-
-    if (filtered.length === 0) {
-      pubBox.innerHTML = '<div style="text-align:center; padding:20px; color:#64748b;">आपकी खोज से कोई दवा नहीं मिली।</div>';
-      return;
-    }
-
-    filtered.forEach(item => {
-      const tabs = item.tabsPerStrip || 10;
-      const originalPrice = parseFloat(item.price) || 0;
-      const discount = parseFloat(item.discount) || 0;
-      const discountPrice = discount > 0 ? originalPrice - (originalPrice * discount / 100) : originalPrice;
-
-      pubBox.innerHTML += `
-        <div class="card" style="margin-bottom:10px; padding:12px; display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <strong style="display:block; font-size:16px;">${item.name}</strong>
-            ${item.salt ? `<span class="salt-tag" style="font-size:12px;">सॉल्ट: ${item.salt}</span>` : ''}
-            ${item.note ? `<small style="display:block; color:#64748b; font-size:11px;"> ${item.note}</small>` : ''}
-          </div>
-          <div style="text-align:right;">
-            ${discount > 0 ? `<div style="text-decoration:line-through; font-size:12px; color:var(--muted);">₹${originalPrice.toFixed(2)}</div>` : ''}
-            <div style="font-weight:700; font-size:16px; color:var(--primary);">₹${discountPrice.toFixed(2)}</div>
-            <div style="font-size:11px; color:#64748b;">प्रति पत्ता (${tabs} गोली)</div>
-            ${discount > 0 ? `<span class="badge badge-low" style="margin-top:4px;">${discount}% छूट</span>` : ''}
-          </div>
-        </div>
-      `;
-    });
+    if (!filtered.length) { pubBox.innerHTML = '<div style="text-align:center; padding:20px; color:#64748b;">आपकी खोज से कोई दवा नहीं मिली।</div>'; return; }
+    pubBox.innerHTML = filtered.map(item => {
+      const tabs = item.tabsPerStrip || 10, orig = parseFloat(item.price) || 0, disc = parseFloat(item.discount) || 0;
+      const finalP = disc > 0 ? orig - (orig * disc / 100) : orig;
+      return `<div class="card" style="margin-bottom:10px; padding:12px; display:flex; justify-content:space-between; align-items:center;">
+        <div><strong style="display:block; font-size:16px;">${item.name}</strong>${item.salt ? `<span class="salt-tag" style="font-size:12px;">सॉल्ट: ${item.salt}</span>` : ''}${item.note ? `<small style="display:block; color:#64748b; font-size:11px;">${item.note}</small>` : ''}</div>
+        <div style="text-align:right;">${disc > 0 ? `<div style="text-decoration:line-through; font-size:12px; color:var(--muted);">₹${orig.toFixed(2)}</div>` : ''}<div style="font-weight:700; font-size:16px; color:var(--primary);">₹${finalP.toFixed(2)}</div><div style="font-size:11px; color:#64748b;">प्रति पत्ता (${tabs} गोली)</div>${disc > 0 ? `<span class="badge badge-low" style="margin-top:4px;">${disc}% छूट</span>` : ''}</div>
+      </div>`;
+    }).join('');
   }
-
   function switchTab(tabId, btn) {
-    document.getElementById('billingTab').classList.add('hidden');
-    document.getElementById('stockTab').classList.add('hidden');
-    document.getElementById('qrTab').classList.add('hidden');
+    ['billingTab', 'stockTab', 'qrTab'].forEach(id => document.getElementById(id).classList.add('hidden'));
     document.getElementById(tabId).classList.remove('hidden');
-
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
   }
-
   function addStockItem() {
-    const name = document.getElementById('invName').value.trim();
-    const salt = document.getElementById('invSalt').value.trim();
-    const price = parseFloat(document.getElementById('invPrice').value);
-    const tabsPerStrip = parseInt(document.getElementById('invTabsPerStrip').value) || 10;
-    const qty = parseFloat(document.getElementById('invQty').value);
-    const note = document.getElementById('invNote').value.trim();
+    const name = document.getElementById('invName').value.trim(), salt = document.getElementById('invSalt').value.trim();
+    const price = parseFloat(document.getElementById('invPrice').value), tabsPerStrip = parseInt(document.getElementById('invTabsPerStrip').value) || 10;
+    const qty = parseFloat(document.getElementById('invQty').value), note = document.getElementById('invNote').value.trim();
     const discount = parseFloat(document.getElementById('invDiscount').value) || 0;
-
-    if (!name || isNaN(price) || isNaN(qty)) {
-      alert('कृपया दवा का नाम, रेट और मात्रा सही भरें।');
-      return;
-    }
-
+    if (!name || isNaN(price) || isNaN(qty)) { alert('कृपया दवा का नाम, रेट और मात्रा सही भरें।'); return; }
     const existing = inventory.find(i => i.name.toLowerCase() === name.toLowerCase());
-    if (existing) {
-      existing.price = price;
-      existing.tabsPerStrip = tabsPerStrip;
-      existing.qty += qty;
-      existing.salt = salt || existing.salt || '';
-      existing.note = note || existing.note || '';
-      existing.discount = discount;
-    } else {
-      inventory.push({ id: Date.now().toString(), name, salt, price, tabsPerStrip, qty, note, discount });
-    }
-
+    if (existing) { existing.price = price; existing.tabsPerStrip = tabsPerStrip; existing.qty += qty; existing.salt = salt || existing.salt || ''; existing.note = note || existing.note || ''; existing.discount = discount; }
+    else { inventory.push({ id: Date.now().toString(), name, salt, price, tabsPerStrip, qty, note, discount }); }
     saveInventory();
-    document.getElementById('invName').value = '';
-    document.getElementById('invSalt').value = '';
-    document.getElementById('invPrice').value = '';
-    document.getElementById('invTabsPerStrip').value = '10';
-    document.getElementById('invQty').value = '';
-    document.getElementById('invNote').value = '';
-    document.getElementById('invDiscount').value = '0';
+    ['invName','invSalt','invPrice','invQty','invNote'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('invTabsPerStrip').value = '10'; document.getElementById('invDiscount').value = '0';
   }
-
-  function saveInventory() {
-    localStorage.setItem(getDbKey('inventory'), JSON.stringify(inventory));
-    renderInventory();
-  }
-
-  function deleteStockItem(id) {
-    inventory = inventory.filter(i => i.id !== id);
-    saveInventory();
-  }
-
+  function saveInventory() { localStorage.setItem(getDbKey('inventory'), JSON.stringify(inventory)); renderInventory(); }
+  function deleteStockItem(id) { inventory = inventory.filter(i => i.id !== id); saveInventory(); }
   function renderInventory() {
     const tbody = document.getElementById('stockBody');
-    tbody.innerHTML = '';
-    if (inventory.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;">अभी कोई दवा स्टॉक में नहीं है।</td></tr>';
-      return;
-    }
-    inventory.forEach(item => {
-      const tabs = item.tabsPerStrip || 10;
-      const perTabPrice = item.price / tabs;
-      const badge = item.qty > 5
-        ? '<span class="badge badge-ok">उपलब्ध</span>'
-        : '<span class="badge badge-low">कम स्टॉक</span>';
-      tbody.innerHTML += `
-        <tr>
-          <td>
-            <strong>${item.name}</strong>
-            ${item.salt ? `<span class="salt-tag">सॉल्ट: ${item.salt}</span>` : ''}
-            ${item.note ? `<small style="color:#64748b">${item.note}</small>` : ''}
-            ${item.discount > 0 ? `<small style="display:block; color:#dc2626; font-weight:700;">डिस्काउंट: ${item.discount}%</small>` : ''}
-          </td>
-          <td>₹${item.price} / पत्ता (${tabs} गोली)<br><small style="color:#0f766e;">₹${perTabPrice.toFixed(2)} / गोली</small></td>
-          <td>${Number(item.qty).toFixed(2).replace(/\.00$/, '')}</td>
-          <td>${badge}</td>
-          <td><button class="danger" onclick="deleteStockItem('${item.id}')">हटाएं</button></td>
-        </tr>
-      `;
-    });
+    if (!inventory.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;">अभी कोई दवा स्टॉक में नहीं है।</td></tr>'; return; }
+    tbody.innerHTML = inventory.map(item => {
+      const tabs = item.tabsPerStrip || 10, perTab = item.price / tabs;
+      const badge = item.qty > 5 ? '<span class="badge badge-ok">उपलब्ध</span>' : '<span class="badge badge-low">कम स्टॉक</span>';
+      return `<tr><td><strong>${item.name}</strong>${item.salt ? `<span class="salt-tag">सॉल्ट: ${item.salt}</span>` : ''}${item.note ? `<small style="color:#64748b">${item.note}</small>` : ''}${item.discount > 0 ? `<small style="display:block; color:#dc2626; font-weight:700;">डिस्काउंट: ${item.discount}%</small>` : ''}</td>
+        <td>₹${item.price} / पत्ता (${tabs} गोली)<br><small style="color:#0f766e;">₹${perTab.toFixed(2)} / गोली</small></td>
+        <td>${Number(item.qty).toFixed(2).replace(/\.00$/, '')}</td><td>${badge}</td>
+        <td><button class="danger" onclick="deleteStockItem('${item.id}')">हटाएं</button></td></tr>`;
+    }).join('');
   }
-
   function updatePricePreview() {
-    const preview = document.getElementById('pricePreview');
-    const nameInput = document.getElementById('billMedSearch').value.trim().toLowerCase();
-    const unitType = document.getElementById('billUnitType').value;
-    const qty = parseInt(document.getElementById('billMedQty').value) || 0;
-
-    if (!nameInput || qty <= 0) {
-      preview.textContent = '';
-      return;
-    }
-
-    const item = inventory.find(i => i.name.toLowerCase() === nameInput);
-    if (!item) {
-      preview.textContent = '';
-      return;
-    }
-
+    const preview = document.getElementById('pricePreview'), nameInput = document.getElementById('billMedSearch').value.trim().toLowerCase();
+    const unitType = document.getElementById('billUnitType').value, qty = parseInt(document.getElementById('billMedQty').value) || 0;
+    const item = nameInput && qty > 0 ? inventory.find(i => i.name.toLowerCase() === nameInput) : null;
+    if (!item) { preview.textContent = ''; return; }
     const tabs = item.tabsPerStrip || 10;
-    if (unitType === 'tablet') {
-      const perTab = item.price / tabs;
-      preview.textContent = `${qty} गोली का रेट: ₹${(perTab * qty).toFixed(2)} (पूरा पत्ता ₹${item.price} / ${tabs} गोली = ₹${perTab.toFixed(2)} प्रति गोली)`;
-    } else {
-      preview.textContent = `${qty} पत्ते का रेट: ₹${(item.price * qty).toFixed(2)} (₹${item.price} प्रति पत्ता)`;
-    }
+    preview.textContent = unitType === 'tablet'
+      ? `${qty} गोली का रेट: ₹${((item.price / tabs) * qty).toFixed(2)} (₹${(item.price / tabs).toFixed(2)} प्रति गोली)`
+      : `${qty} पत्ते का रेट: ₹${(item.price * qty).toFixed(2)} (₹${item.price} प्रति पत्ता)`;
   }
-
   function showSuggestions(query) {
-    const box = document.getElementById('suggestionsBox');
-    const q = (query || '').trim().toLowerCase();
-    if (!q) {
-      box.classList.add('hidden');
-      box.innerHTML = '';
-      return;
-    }
-
-    const matches = inventory.filter(i =>
-      i.name.toLowerCase().includes(q) ||
-      (i.salt && i.salt.toLowerCase().includes(q))
-    );
-
-    if (matches.length === 0) {
-      box.classList.add('hidden');
-      box.innerHTML = '';
-      return;
-    }
-
-    box.innerHTML = matches.map(item => `
-      <li onclick="selectSuggestion('${item.name.replace(/'/g, "\\'")}')">
-        <strong>${item.name}</strong> — ₹${item.price} / पत्ता (स्टॉक: ${Number(item.qty).toFixed(2).replace(/\.00$/, '')})
-        ${item.salt ? `<br><small style="color:#64748e;">सॉल्ट: ${item.salt}</small>` : ''}
-      </li>
-    `).join('');
+    const box = document.getElementById('suggestionsBox'), q = (query || '').trim().toLowerCase();
+    const matches = q ? inventory.filter(i => i.name.toLowerCase().includes(q) || (i.salt && i.salt.toLowerCase().includes(q))) : [];
+    if (!matches.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    box.innerHTML = matches.map(item => `<li onclick="selectSuggestion('${item.name.replace(/'/g, "\\'")}')"><strong>${item.name}</strong> — ₹${item.price} / पत्ता (स्टॉक: ${Number(item.qty).toFixed(2).replace(/\.00$/, '')})${item.salt ? `<br><small style="color:#64748b;">सॉल्ट: ${item.salt}</small>` : ''}</li>`).join('');
     box.classList.remove('hidden');
   }
-
-  function selectSuggestion(name) {
-    document.getElementById('billMedSearch').value = name;
-    document.getElementById('suggestionsBox').classList.add('hidden');
-    updatePricePreview();
-  }
-
-  document.addEventListener('click', (e) => {
-    const box = document.getElementById('suggestionsBox');
-    const input = document.getElementById('billMedSearch');
-    if (e.target !== input && !box.contains(e.target)) {
-      box.classList.add('hidden');
-    }
-  });
-
+  function selectSuggestion(name) { document.getElementById('billMedSearch').value = name; document.getElementById('suggestionsBox').classList.add('hidden'); updatePricePreview(); }
+  document.addEventListener('click', e => { const b = document.getElementById('suggestionsBox'); if (e.target !== document.getElementById('billMedSearch') && !b.contains(e.target)) b.classList.add('hidden'); });
   function showSameSaltBox(item) {
-    const altBox = document.getElementById('sameSaltBox');
-    const alts = getSameSaltAlternatives(item);
-    if (alts.length === 0) {
-      altBox.classList.add('hidden');
-      altBox.innerHTML = '';
-      return;
-    }
-
-    altBox.innerHTML = `
-      <div class="alt-title">समान सॉल्ट (${item.salt}) के उपलब्ध विकल्प:</div>
-      ${alts.map(a => `
-        <button type="button" class="alt-btn" onclick="selectSuggestion('${a.name.replace(/'/g, "\\'")}')">
-          ${a.name} (₹${a.price} / पत्ता, स्टॉक: ${Number(a.qty).toFixed(2).replace(/\.00$/, '')})
-        </button>
-      `).join('')}
-    `;
+    const altBox = document.getElementById('sameSaltBox'), alts = getSameSaltAlternatives(item);
+    if (!alts.length) { altBox.classList.add('hidden'); altBox.innerHTML = ''; return; }
+    altBox.innerHTML = `<div class="alt-title">समान सॉल्ट (${item.salt}) के उपलब्ध विकल्प:</div>` + alts.map(a => `<button type="button" class="alt-btn" onclick="selectSuggestion('${a.name.replace(/'/g, "\\'")}')">${a.name} (₹${a.price} / पत्ता, स्टॉक: ${Number(a.qty).toFixed(2).replace(/\.00$/, '')})</button>`).join('');
     altBox.classList.remove('hidden');
   }
-
   function addToBill() {
-    const nameInput = document.getElementById('billMedSearch').value.trim().toLowerCase();
-    const unitType = document.getElementById('billUnitType').value;
+    const nameInput = document.getElementById('billMedSearch').value.trim().toLowerCase(), unitType = document.getElementById('billUnitType').value;
     const qty = parseInt(document.getElementById('billMedQty').value) || 0;
-
-    if (!nameInput || qty <= 0) {
-      alert('कृपया दवा चुनें और सही मात्रा डालें।');
-      return;
-    }
-
+    if (!nameInput || qty <= 0) { alert('कृपया दवा चुनें और सही मात्रा डालें।'); return; }
     const item = inventory.find(i => i.name.toLowerCase() === nameInput);
-    if (!item) {
-      alert('यह दवा आपके स्टॉक में नहीं मिली।');
-      return;
-    }
-
-    const tabs = item.tabsPerStrip || 10;
-    const stripsNeeded = unitType === 'tablet' ? (qty / tabs) : qty;
-
-    if (item.qty < stripsNeeded) {
-      alert(`पर्याप्त स्टॉक नहीं है! उपलब्ध स्टॉक: ${Number(item.qty).toFixed(2)} पत्ते`);
-      showSameSaltBox(item);
-      return;
-    }
-
-    const unitRate = unitType === 'tablet' ? (item.price / tabs) : item.price;
-    const discount = parseFloat(item.discount) || 0;
-    const finalUnitRate = discount > 0 ? unitRate - (unitRate * discount / 100) : unitRate;
-    const total = finalUnitRate * qty;
-
-    currentBill.push({
-      id: item.id,
-      name: item.name,
-      salt: item.salt || '',
-      unitType,
-      qty,
-      stripsNeeded,
-      rate: finalUnitRate,
-      origRate: unitRate,
-      discount,
-      total
-    });
-
+    if (!item) { alert('यह दवा आपके स्टॉक में नहीं मिली।'); return; }
+    const tabs = item.tabsPerStrip || 10, stripsNeeded = unitType === 'tablet' ? (qty / tabs) : qty;
+    if (item.qty < stripsNeeded) { alert(`पर्याप्त स्टॉक नहीं है! उपलब्ध: ${Number(item.qty).toFixed(2)} पत्ते`); showSameSaltBox(item); return; }
+    const unitRate = unitType === 'tablet' ? (item.price / tabs) : item.price, discount = parseFloat(item.discount) || 0;
+    const finalRate = discount > 0 ? unitRate - (unitRate * discount / 100) : unitRate;
+    currentBill.push({ id: item.id, name: item.name, salt: item.salt || '', unitType, qty, stripsNeeded, rate: finalRate, discount, total: finalRate * qty });
     showSameSaltBox(item);
-    document.getElementById('billMedSearch').value = '';
-    document.getElementById('billMedQty').value = '1';
-    document.getElementById('pricePreview').textContent = '';
+    document.getElementById('billMedSearch').value = ''; document.getElementById('billMedQty').value = '1'; document.getElementById('pricePreview').textContent = '';
     renderBill();
   }
-
-  function removeFromBill(index) {
-    currentBill.splice(index, 1);
-    renderBill();
-  }
-
+  function removeFromBill(idx) { currentBill.splice(idx, 1); renderBill(); }
   function renderBill() {
     const tbody = document.getElementById('billBody');
-    tbody.innerHTML = '';
-    let grandTotal = 0;
-
-    if (currentBill.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;">बिल में अभी कोई दवा नहीं जोड़ी गई है।</td></tr>';
-      document.getElementById('billTotal').textContent = '₹0.00';
-      return;
-    }
-
-    currentBill.forEach((b, idx) => {
-      grandTotal += b.total;
-      const unitLabel = b.unitType === 'tablet' ? 'गोली' : 'पत्ता';
-      tbody.innerHTML += `
-        <tr>
-          <td>
-            <strong>${b.name}</strong>
-            ${b.salt ? `<span class="salt-tag">${b.salt}</span>` : ''}
-            ${b.discount > 0 ? `<small style="color:#dc2626;">(-${b.discount}% छूट)</small>` : ''}
-          </td>
-          <td>${b.qty} ${unitLabel}</td>
-          <td>₹${b.rate.toFixed(2)}</td>
-          <td>₹${b.total.toFixed(2)}</td>
-          <td><button class="danger" onclick="removeFromBill(${idx})">✕</button></td>
-        </tr>
-      `;
-    });
-
-    document.getElementById('billTotal').textContent = `₹${grandTotal.toFixed(2)}`;
+    if (!currentBill.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;">बिल में अभी कोई दवा नहीं जोड़ी गई है।</td></tr>'; document.getElementById('billTotal').textContent = '₹0.00'; return; }
+    let sum = 0;
+    tbody.innerHTML = currentBill.map((b, i) => {
+      sum += b.total;
+      return `<tr><td><strong>${b.name}</strong>${b.salt ? `<span class="salt-tag">${b.salt}</span>` : ''}${b.discount > 0 ? `<small style="color:#dc2626;">(-${b.discount}% छूट)</small>` : ''}</td><td>${b.qty} ${b.unitType === 'tablet' ? 'गोली' : 'पत्ता'}</td><td>₹${b.rate.toFixed(2)}</td><td>₹${b.total.toFixed(2)}</td><td><button class="danger" onclick="removeFromBill(${i})">✕</button></td></tr>`;
+    }).join('');
+    document.getElementById('billTotal').textContent = `₹${sum.toFixed(2)}`;
   }
-
   function finalizeBill() {
-    if (currentBill.length === 0) {
-      alert('कृपया पहले बिल में कम से कम एक दवा जोड़ें।');
-      return;
-    }
-
-    currentBill.forEach(b => {
-      const invItem = inventory.find(i => i.id === b.id);
-      if (invItem) {
-        invItem.qty = Math.max(0, Number((invItem.qty - b.stripsNeeded).toFixed(4)));
-      }
-    });
-
-    saveInventory();
-    alert('बिल सेव हो गया और स्टॉक अपडेट कर दिया गया है!');
-    currentBill = [];
-    document.getElementById('sameSaltBox').classList.add('hidden');
-    renderBill();
+    if (!currentBill.length) { alert('कृपया पहले बिल में कम से कम एक दवा जोड़ें।'); return; }
+    currentBill.forEach(b => { const i = inventory.find(x => x.id === b.id); if (i) i.qty = Math.max(0, Number((i.qty - b.stripsNeeded).toFixed(4))); });
+    saveInventory(); alert('बिल सेव हो गया और स्टॉक अपडेट कर दिया गया है!');
+    currentBill = []; document.getElementById('sameSaltBox').classList.add('hidden'); renderBill();
   }
-
-  async function handleRxImage(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    const preview = document.getElementById('ocrPreview');
-    const status = document.getElementById('ocrStatus');
-    const matchesDiv = document.getElementById('ocrMatches');
-
-    preview.src = URL.createObjectURL(file);
-    preview.style.display = 'inline-block';
-    status.textContent = '⏳ पर्चे की फोटो पढ़ी जा रही है...';
-    matchesDiv.innerHTML = '';
-
+  async function handleRxImage(e) {
+    const file = e.target.files[0]; if (!file) return;
+    const preview = document.getElementById('ocrPreview'), status = document.getElementById('ocrStatus'), matchesDiv = document.getElementById('ocrMatches');
+    preview.src = URL.createObjectURL(file); preview.style.display = 'inline-block'; status.textContent = '⏳ पर्चे की फोटो पढ़ी जा रही है...'; matchesDiv.innerHTML = '';
     try {
-      const { data: { text } } = await Tesseract.recognize(file, 'eng', {
-        logger: m => {
-          if (m.status === 'recognizing text') {
-            status.textContent = `⏳ पर्चा पढ़ा जा रहा है: ${Math.round(m.progress * 100)}%`;
-          }
-        }
-      });
-
+      const { data: { text } } = await Tesseract.recognize(file, 'eng', { logger: m => { if (m.status === 'recognizing text') status.textContent = `⏳ पर्चा पढ़ा जा रहा है: ${Math.round(m.progress * 100)}%`; } });
       const lowerText = text.toLowerCase();
-      const matched = inventory.filter(item => {
-        const brandWord = item.name.toLowerCase().split(' ')[0];
-        const saltWord = (item.salt || '').toLowerCase().split(' ')[0];
-        return (brandWord.length >= 3 && lowerText.includes(brandWord)) ||
-               (saltWord.length >= 4 && lowerText.includes(saltWord));
-      });
-
+      const matched = inventory.filter(i => { const bw = i.name.toLowerCase().split(' ')[0], sw = (i.salt || '').toLowerCase().split(' ')[0]; return (bw.length >= 3 && lowerText.includes(bw)) || (sw.length >= 4 && lowerText.includes(sw)); });
       status.textContent = '✅ पर्चा पढ़ लिया गया!';
-      if (matched.length === 0) {
-        matchesDiv.innerHTML = '<div style="font-size:12px; color:#dc2626;">स्टॉक में से कोई दवा ऑटो-मैच नहीं हुई। कृपया नीचे नाम टाइप करके जोड़ें।</div>';
-      } else {
-        matchesDiv.innerHTML = '<div style="font-size:12px; font-weight:700; margin-bottom:4px;">स्टॉक में मिली दवाइयाँ (क्लिक करके चुनें):</div>' +
-          matched.map(m => `
-            <button type="button" class="alt-btn" onclick="selectSuggestion('${m.name.replace(/'/g, "\\'")}')">
-              ${m.name} (स्टॉक: ${Number(m.qty).toFixed(2).replace(/\.00$/, '')})
-            </button>
-          `).join('');
-      }
-    } catch (err) {
-      status.textContent = '❌ फोटो पढ़ने में दिक्कत आई। कृपया दवा का नाम नीचे खुद टाइप करें।';
-    }
+      matchesDiv.innerHTML = !matched.length ? '<div style="font-size:12px; color:#dc2626;">कोई दवा ऑटो-मैच नहीं हुई। नीचे नाम टाइप करें।</div>' : '<div style="font-size:12px; font-weight:700; margin-bottom:4px;">स्टॉक में मिली दवाइयाँ:</div>' + matched.map(m => `<button type="button" class="alt-btn" onclick="selectSuggestion('${m.name.replace(/'/g, "\\'")}')">${m.name} (स्टॉक: ${Number(m.qty).toFixed(2).replace(/\.00$/, '')})</button>`).join('');
+    } catch { status.textContent = '❌ फोटो पढ़ने में दिक्कत आई। कृपया नाम खुद टाइप करें।'; }
   }
-
   function generateQR() {
-    const qrDiv = document.getElementById('qrcode');
-    qrDiv.innerHTML = '';
+    const qrDiv = document.getElementById('qrcode'); qrDiv.innerHTML = '';
     const storeUrl = `${window.location.origin}${window.location.pathname}?store=${encodeURIComponent(currentStoreId)}`;
     document.getElementById('storeLinkText').textContent = storeUrl;
-    new QRCode(qrDiv, {
-      text: storeUrl,
-      width: 180,
-      height: 180
-    });
+    new QRCode(qrDiv, { text: storeUrl, width: 180, height: 180 });
   }
 </script>
 </body>
